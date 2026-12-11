@@ -582,14 +582,18 @@ async function renderAuth(){
 async function pull(){
   if(!syncOn())return;
   const t=await getToken();if(!t)return;
+  let r;
+  try{r=await fetch(dbu('/in.json?auth='+encodeURIComponent(t)))}
+  catch(e){setSupStatus('تعذّر الوصول إلى قاعدة البيانات ('+(e&&e.message||'شبكة')+'). تأكد من عنوان dbUrl ومن أن الشبكة أو الإضافات لا تحجب firebaseio.com',true);return}
   try{
-    const r=await fetch(dbu('/in.json?auth='+encodeURIComponent(t)));
-    if(!r.ok){setSupStatus(r.status===401?'غير مصرّح: راجع قواعد قاعدة البيانات أو أعد الدخول':'تعذّر الجلب ('+r.status+')',true);return}
-    const j=(await r.json())||{},list=supLoad();
+    if(!r.ok){let m='';try{m=((await r.json())||{}).error||''}catch(x){}
+      setSupStatus(r.status===401?'غير مصرّح ('+m+'): راجع قواعد قاعدة البيانات أو أعد الدخول':r.status===404?'عنوان قاعدة البيانات غير صحيح (404)':'تعذّر الجلب ('+r.status+' '+m+')',true);return}
+    let j=(await r.json())||{};if(Array.isArray(j))j=Object.assign({},j);
+    const list=supLoad();
     Object.keys(j).forEach(k=>{const x=normalize(j[k]);if(!x)return;const i=list.findIndex(y=>y.id===x.id);if(i<0)list.push(x);else if(x.ts>=list[i].ts)list[i]=x});
     supSave(list);const b=$('#supBody');if(b)b.innerHTML=supBodyHTML();
     setSupStatus('متصل · آخر تحديث '+new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}));
-  }catch(e){setSupStatus('لا يوجد اتصال بالإنترنت',true)}
+  }catch(e){setSupStatus('خطأ في معالجة البيانات: '+(e&&e.message||e),true)}
 }
 async function supRemote(id){
   if(!syncOn())return;const t=await getToken();if(!t)return;
