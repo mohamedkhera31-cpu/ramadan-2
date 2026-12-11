@@ -97,14 +97,14 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-
 .badge span{font-size:.76rem;color:var(--muted);display:block;line-height:1.5}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:70;width:min(92vw,420px)}
+#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:90;width:min(92vw,420px)}
 .toast{background:var(--sky-dd);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:var(--shadow);animation:in .3s}
 .toast.gold{background:var(--gold-d)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #modal{position:fixed;inset:0;background:rgba(20,45,60,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:80;overflow:auto}
 #modal.show{display:flex}
 .mbox{background:var(--ivory);border-radius:20px;max-width:560px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:94vh;overflow:auto}
-.mbox.wide{max-width:900px}
+.mbox.wide{max-width:1000px}
 .mbox h2{margin:0 0 6px;color:var(--sky-dd)}
 .mbox label.f{display:block;font-weight:700;margin:12px 0 4px}
 .mbox input[type=text]{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit}
@@ -118,7 +118,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-
 .tr:has(input:focus-visible){outline:3px solid var(--sky-d)}
 .cert svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 textarea.sum{width:100%;min-height:200px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.9rem;direction:rtl}
-table.sup{width:100%;border-collapse:collapse;font-size:.9rem;min-width:760px}
+table.sup{width:100%;border-collapse:collapse;font-size:.9rem;min-width:780px}
 table.sup th{background:var(--sky);color:var(--sky-dd);padding:6px 8px;text-align:right;font-size:.82rem}
 table.sup td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.sup small{display:block;color:var(--muted);font-size:.74rem}
@@ -128,6 +128,7 @@ table.sup td.stale{color:#a23b3b}
 .strip{display:grid;grid-template-columns:repeat(30,5px);gap:1px;width:160px}
 .strip i{height:5px;background:#dcdfe0;display:block}.strip i.c1{background:var(--green)}.strip i.c2{background:var(--gold)}
 select.btn{font-family:inherit}
+.supin{padding:9px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
 footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
 @media print{
   body{background:#fff}
@@ -189,7 +190,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
       <button class="btn danger sm" data-a="reset" style="margin-right:auto">مسح كل البيانات</button>
     </div>
   </section>
-  <footer>تُحفظ بياناتك في متصفحك فقط على هذا الجهاز · بُستان الهلال</footer>
+  <footer>تُحفظ بياناتك في متصفحك على هذا الجهاز · بُستان الهلال</footer>
 </div>
 
 <canvas id="confetti"></canvas>
@@ -198,6 +199,12 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
 
 <script>
 'use strict';
+/* ===== المزامنة التلقائية مع المشرف (Firebase Realtime Database) =====
+   عبّئ القيمتين التاليتين مرة واحدة قبل الرفع (انظر خطوات الإعداد في الشرح).
+   إن تُركتا فارغتين يعمل البرنامج كما هو دون أي إرسال. */
+const SYNC={dbUrl:'',apiKey:''};   // مثال: dbUrl:'https://اسم-مشروعك-default-rtdb.firebaseio.com'
+const syncOn=()=>!!(SYNC.dbUrl&&SYNC.apiKey);
+
 /* ================= البيانات ================= */
 const KEY='bustan-hilal-v1';
 const TRACKS={
@@ -290,7 +297,7 @@ const Q=[
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function def(){return {id:rid(),name:'',track:null,sel:null,done:{},quiz:{},wk:{},badges:{}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){const o=Object.assign(def(),s);if(!s.id)o.id=rid();return o}}catch(e){}return def()}
-function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncPush()}
 let S=load();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -312,14 +319,13 @@ function curDay(){
   return N;
 }
 function stats(){
-  let c=0,tasks=0,qc=0,best=0,run=0,last=0;const per=[0,0,0,0];
+  let c=0,tasks=0,qc=0,best=0,run=0;const per=[0,0,0,0];
   for(let d=1;d<=N;d++){
     const a=S.done[d]||[];
     for(let i=0;i<4;i++)if(a[i]===1){tasks++;per[i]++}
-    if(dayDone(d)){c++;run++;if(run>best)best=run;last=run}else run=0;
+    if(dayDone(d)){c++;run++;if(run>best)best=run}else run=0;
     const qa=S.quiz[d];if(qa!==undefined&&qa===qView(d).ok)qc++;
   }
-  // التتابع الحالي: السلسلة المنتهية عند آخر يوم مكتمل
   let mx=0;for(let d=N;d>=1;d--)if(dayDone(d)){mx=d;break}
   let streak=0;for(let d=mx;d>=1&&mx&&dayDone(d);d--)streak++;
   const wkp=Object.keys(S.wk).filter(k=>S.wk[k]).length;
@@ -402,18 +408,13 @@ function gardenSVG(c){
 <mask id="cm"><rect width="800" height="330" fill="#fff"/><circle cx="82" cy="66" r="21" fill="#000"/></mask>
 <clipPath id="cp"><rect x="${(40+60*(1-p)).toFixed(1)}" y="0" width="${(60*p).toFixed(1)}" height="330"/></clipPath></defs>
 <rect width="800" height="330" fill="url(#sky)"/>`;
-  // غيوم هادئة في رجب
   s+=`<g fill="#fff" opacity="${(0.75*(1-n)).toFixed(2)}"><ellipse cx="330" cy="62" rx="48" ry="13"/><ellipse cx="360" cy="52" rx="30" ry="12"/><ellipse cx="610" cy="48" rx="52" ry="12"/><ellipse cx="635" cy="40" rx="28" ry="11"/></g>`;
-  // نجوم
   STARS.forEach((q,i)=>{const o=Math.max(0,Math.min(1,(n*STARS.length-i)));if(o>0)s+=`<polygon points="${starPath(q[0],q[1],q[2])}" fill="#ffe9a0" opacity="${o.toFixed(2)}"/>`});
-  // الهلال: مخطط باهت + تعبئة ذهبية تتقدّم بالإنجاز
   s+=`<g mask="url(#cm)"><circle cx="70" cy="66" r="28" fill="#fff" opacity=".28"/><circle cx="70" cy="66" r="28" fill="none" stroke="#e8c35f" stroke-width="1.5" opacity=".7"/><g clip-path="url(#cp)"><circle cx="70" cy="66" r="28" fill="#e8c35f"/></g></g>`;
   if(p>=1)s+=`<circle cx="70" cy="66" r="44" fill="url(#glow)"/>`;
-  // تلال وأرض
   s+=`<path d="M0 236Q140 212 280 232T560 226T800 230V330H0Z" fill="#8cc4a2"/><path d="M0 252Q200 236 400 250T800 244V330H0Z" fill="#6aa883"/><rect y="272" width="800" height="58" fill="#7a5a3a"/><g stroke="#654a2e" stroke-width="2" opacity=".6"><path d="M0 288H800M0 304H800M0 320H800"/></g>`;
-  // الفوانيس
-  s+=`<path d="M170 62Q475 142 780 62" fill="none" stroke="#8a6a44" stroke-width="2" opacity="${n>0||c>=1?1:1}"/>`;
-  for(let k=0;k<8;k++){const t=(k+1)/9,x=170+610*t,y=62+160*t*(1-t)*0.0+ (2*t*(1-t)*80);
+  s+=`<path d="M170 62Q475 142 780 62" fill="none" stroke="#8a6a44" stroke-width="2"/>`;
+  for(let k=0;k<8;k++){const t=(k+1)/9,x=170+610*t,y=62+2*t*(1-t)*80;
     s+=lantern(x,y,c>=30+Math.floor(k*3.5));}
   for(let i=0;i<9;i++)s+=plant(i,c);
   return s+'</svg>';
@@ -431,7 +432,6 @@ function render(){
   $('#barI').style.width=pct+'%';$('#bar').setAttribute('aria-valuenow',pct);
   $('#gardenCap').textContent=(st.c<30?'مرحلة رجب: الزرع':'مرحلة شعبان: السقي والنور')+' · اكتمال البستان '+pct+'%';
 
-  // اليوم
   const a=S.done[d]||[0,0,0,0],phase=d<=29?'مرحلة رجب · الزرع':'مرحلة شعبان · السقي والنور';
   let h=`<div class="dayhead"><button class="btn ghost sm" data-a="prev" ${d<=1?'disabled':''} aria-label="اليوم السابق">اليوم السابق ›</button>
 <div class="t"><b>يوم ${d} · ${label(d)}</b><span>${phase}</span></div>
@@ -442,14 +442,12 @@ function render(){
   h+=dayDone(d)?`<div class="note" style="background:var(--green-l);color:var(--green-d)">أتممت مهام هذا اليوم. بارك الله فيك.</div>`:'';
   $('#dayCard').innerHTML=h;
 
-  // السؤال
   const q=qView(d),ans=S.quiz[d];
   let qh=`<h2>سؤال اليوم <span class="cat">${q.cat}</span></h2><div class="q">${q.q}</div>`;
   q.opts.forEach((o,i)=>{let cl='';if(ans!==undefined){if(i===q.ok)cl='ok';else if(i===ans)cl='bad'}qh+=`<button class="opt ${cl}" data-q="${i}" ${ans!==undefined?'disabled':''}>${o}</button>`});
   if(ans!==undefined){const good=ans===q.ok;qh+=`<div class="fb"><b>${good?'إجابة صحيحة (+15 نقطة)':'الإجابة الصحيحة: '+q.opts[q.ok]}</b>${q.fb.map(x=>`<p>${x}</p>`).join('')}</div>`}
   $('#quizCard').innerHTML=qh;
 
-  // الأسبوع
   const wd=WEEKS[w-1];
   let wh=`<h2>تحدّي الأسبوع <span class="tag">المحطة ${w} من 8</span></h2><div class="steps">`;
   for(let i=1;i<=8;i++)wh+=`<i class="${weekDays(i).every(dayDone)?'done':i===w?'cur':''}"></i>`;
@@ -457,7 +455,6 @@ function render(){
 <label class="pledge"><input type="checkbox" data-w="${w}" ${S.wk[w]?'checked':''}><span>أنجزت تحدّي هذا الأسبوع (+30 نقطة)</span></label>`;
   $('#weekCard').innerHTML=wh;
 
-  // الشبكة
   let gh=`<h2>خريطة الأيام</h2><div class="grid-h">رجب (من 2 إلى 30)</div><div class="grid">`;
   for(let i=1;i<=N;i++){
     if(i===30)gh+=`</div><div class="grid-h">شعبان (من 1 إلى 30)</div><div class="grid">`;
@@ -467,7 +464,6 @@ function render(){
   gh+=`</div><div class="legend">أخضر: مكتمل · ذهبي: جزئي · اليوم 59 (30 شعبان) اختياري</div>`;
   $('#gridCard').innerHTML=gh;
 
-  // الأوسمة
   $('#badges').innerHTML=badgeDefs(st).map(b=>{const on=!!S.badges[b.id];return `<div class="badge ${on?'':'off'}">${icon(b.ic,on)}<b>${b.n}</b><span>${b.d}</span></div>`}).join('');
 }
 
@@ -493,11 +489,13 @@ function tick(){
 }
 
 /* ================= النوافذ ================= */
+let supTimer=0;
 function openModal(html,wide){const m=$('#modal');m.innerHTML=`<div class="mbox ${wide?'wide':''}" role="dialog" aria-modal="true">${html}</div>`;m.classList.add('show')}
-function closeModal(){const m=$('#modal');m.classList.remove('show');m.innerHTML='';document.body.classList.remove('print-cert')}
+function closeModal(){clearInterval(supTimer);const m=$('#modal');m.classList.remove('show');m.innerHTML='';document.body.classList.remove('print-cert')}
 function openProfile(first){
   openModal(`<h2>${first?'مرحباً بك في بُستان الهلال':'تعديل الاسم والمسار'}</h2>
 <p style="margin:0;color:var(--muted)">رحلة من 59 يوماً تزرع فيها العادات الطيبة في رجب، وتسقيها في شعبان، لتستقبل رمضان وقد أثمر بستانك.</p>
+${syncOn()?'<div class="note">يرى مشرفك اسمك وتقدّمك في البرنامج فقط. يُفضَّل كتابة الاسم الأول.</div>':''}
 <label class="f" for="pn">اسمك (اختياري)</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}" placeholder="مثال: أحمد">
 <label class="f">اختر مسارك (يمكنك تغييره لاحقاً)</label>
 <div class="tracks">
@@ -526,22 +524,76 @@ function openExport(){
 <textarea class="sum" id="sumTxt" readonly>${esc(summaryText()+'\n\nرابط المتابعة للمشرف (يفتح لوحة الإشراف ويضيف هذا الطالب تلقائياً):\n'+supLink())}</textarea>
 <div class="actions"><button class="btn" data-a="copy">نسخ</button><button class="btn" style="background:#25855a" data-a="wa">إرسال عبر واتساب</button><button class="btn" style="background:#2a8fc1" data-a="tg">إرسال عبر تليجرام</button><button class="btn ghost" data-a="close">إغلاق</button></div>`);
 }
+
 /* ================= لوحة الإشراف ================= */
-const SKEY='bustan-hilal-sup-v1';
-function makeCode(){
+const SKEY='bustan-hilal-sup-v1',AKEY='bustan-hilal-auth-v1';
+let syncT=0,AUTH=null;
+function payload(){
   const st=stats(),days=[];
   for(let d=1;d<=N;d++)days.push(dayDone(d)?'1':dayCount(d)?'2':'0');
-  const o={v:1,id:S.id,n:S.name||'',t:S.track||'p',c:st.c,p:st.pts,s:st.streak,b:st.best,per:st.per,q:st.qc,w:st.wkp,bd:Object.keys(S.badges).length,days:days.join(''),ts:Date.now()};
-  return 'BH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  return {v:1,id:S.id,n:S.name||'',t:S.track||'p',c:st.c,p:st.pts,s:st.streak,b:st.best,per:st.per,q:st.qc,w:st.wkp,bd:Object.keys(S.badges).length,days:days.join(''),ts:Date.now()};
 }
+function makeCode(){return 'BH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload()))))}
 function supLink(){return location.href.split('#')[0]+'#r='+encodeURIComponent(makeCode())}
-function decodeCode(tok){
+function normalize(o){
   try{
-    const o=JSON.parse(decodeURIComponent(escape(atob(tok.replace(/^BH1:/,'')))));
     if(!o||o.v!==1||typeof o.id!=='string')return null;
     return {id:o.id.slice(0,24),n:String(o.n||'').slice(0,30),t:o.t==='m'?'m':'p',c:Math.min(59,+o.c||0),p:+o.p||0,s:+o.s||0,b:+o.b||0,
       per:[0,1,2,3].map(i=>+(o.per&&o.per[i])||0),q:+o.q||0,w:+o.w||0,bd:+o.bd||0,days:String(o.days||'').replace(/[^012]/g,'').padEnd(59,'0').slice(0,59),ts:+o.ts||Date.now()};
   }catch(e){return null}
+}
+function decodeCode(tok){
+  try{return normalize(JSON.parse(decodeURIComponent(escape(atob(tok.replace(/^BH1:/,''))))))}catch(e){return null}
+}
+/* --- المزامنة: الطالب يكتب فقط، والمشرف يقرأ بعد تسجيل الدخول --- */
+const dbu=p=>SYNC.dbUrl.replace(/\/$/,'')+p;
+function syncPush(){
+  if(!syncOn()||!S.track)return;
+  clearTimeout(syncT);
+  syncT=setTimeout(()=>{try{fetch(dbu('/in/'+encodeURIComponent(S.id)+'.json'),{method:'PUT',body:JSON.stringify(payload()),keepalive:true}).catch(()=>{})}catch(e){}},1200);
+}
+async function signIn(email,pw){
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(SYNC.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
+  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'فشل');
+  AUTH={id:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};
+  try{localStorage.setItem(AKEY,j.refreshToken)}catch(e){}
+}
+async function getToken(){
+  if(AUTH&&Date.now()<AUTH.exp)return AUTH.id;
+  let rt=AUTH&&AUTH.refresh;if(!rt){try{rt=localStorage.getItem(AKEY)}catch(e){}}
+  if(!rt)return null;
+  try{
+    const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(SYNC.apiKey),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});
+    const j=await r.json();if(!r.ok)return null;
+    AUTH={id:j.id_token,refresh:j.refresh_token,exp:Date.now()+(+j.expires_in-120)*1000};
+    try{localStorage.setItem(AKEY,j.refresh_token)}catch(e){}
+    return AUTH.id;
+  }catch(e){return null}
+}
+function setSupStatus(t,bad){const e=$('#supStat');if(e){e.textContent=t;e.style.color=bad?'#a23b3b':'var(--green-d)'}}
+async function renderAuth(){
+  const box=$('#supAuth');if(!box)return;
+  if(!syncOn()){box.innerHTML='<div class="note">المزامنة التلقائية غير مفعّلة بعد: عبّئ SYNC (dbUrl وapiKey) في أعلى شيفرة الملف. حتى ذلك الحين استخدم الإضافة اليدوية بالأسفل.</div>';return}
+  const t=await getToken();
+  box.innerHTML=t?`<div class="actions" style="margin:6px 0"><span id="supStat" class="capt"></span><button class="btn ghost sm" data-a="supPull">تحديث الآن</button><button class="btn ghost sm" data-a="supLogout">تسجيل الخروج</button></div>`
+   :`<div class="note">سجّل دخولك لتصل إليك بيانات الطلاب تلقائياً.</div><div style="display:grid;gap:8px;grid-template-columns:1fr 1fr auto;align-items:center"><input type="text" id="sEm" class="supin" placeholder="بريد المشرف" autocomplete="username" dir="ltr"><input type="password" id="sPw" class="supin" placeholder="كلمة المرور" autocomplete="current-password" dir="ltr"><button class="btn" data-a="supLogin">دخول</button></div><div id="supStat" class="capt" style="margin-top:6px"></div>`;
+  if(t)pull();
+}
+async function pull(){
+  if(!syncOn())return;
+  const t=await getToken();if(!t)return;
+  try{
+    const r=await fetch(dbu('/in.json?auth='+encodeURIComponent(t)));
+    if(!r.ok){setSupStatus(r.status===401?'غير مصرّح: راجع قواعد قاعدة البيانات أو أعد الدخول':'تعذّر الجلب ('+r.status+')',true);return}
+    const j=(await r.json())||{},list=supLoad();
+    Object.keys(j).forEach(k=>{const x=normalize(j[k]);if(!x)return;const i=list.findIndex(y=>y.id===x.id);if(i<0)list.push(x);else if(x.ts>=list[i].ts)list[i]=x});
+    supSave(list);const b=$('#supBody');if(b)b.innerHTML=supBodyHTML();
+    setSupStatus('متصل · آخر تحديث '+new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}));
+  }catch(e){setSupStatus('لا يوجد اتصال بالإنترنت',true)}
+}
+async function supRemote(id){
+  if(!syncOn())return;const t=await getToken();if(!t)return;
+  try{await fetch(dbu('/in/'+encodeURIComponent(id)+'.json?auth='+encodeURIComponent(t)),{method:'DELETE'})}catch(e){}
 }
 function supLoad(){try{const a=JSON.parse(localStorage.getItem(SKEY));return Array.isArray(a)?a:[]}catch(e){return[]}}
 function supSave(a){try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}}
@@ -557,14 +609,14 @@ function supBodyHTML(){
   const list=supLoad(),sort=($('#supSort')||{}).value||'name';
   const key={name:(a,b)=>a.n.localeCompare(b.n,'ar'),days:(a,b)=>b.c-a.c,pts:(a,b)=>b.p-a.p,low:(a,b)=>a.c-b.c,recent:(a,b)=>b.ts-a.ts}[sort];
   list.sort(key);
-  if(!list.length)return '<p style="color:var(--muted)">لا توجد بيانات بعد. ألصق رموز الطلاب أو افتح روابط المتابعة التي يرسلونها.</p>';
+  if(!list.length)return '<p style="color:var(--muted)">لا توجد بيانات بعد. ستظهر هنا بيانات كل طالب فور إنجازه لمهامه.</p>';
   const now=Date.now(),avg=Math.round(list.reduce((s,x)=>s+x.c,0)/list.length*10)/10,pts=list.reduce((s,x)=>s+x.p,0),stale=list.filter(x=>now-x.ts>3*864e5).length;
   let h=`<div class="stats" style="margin:10px 0"><div class="stat"><b>${list.length}</b><span>عدد الطلاب</span></div><div class="stat"><b>${avg}</b><span>متوسط الأيام المكتملة</span></div><div class="stat"><b>${pts}</b><span>مجموع النقاط</span></div><div class="stat"><b>${stale}</b><span>لم يحدّثوا منذ 3 أيام</span></div></div>
 <div style="overflow:auto"><table class="sup"><thead><tr><th>الطالب</th><th>التقدم</th><th>خريطة الأيام</th><th>تتابع</th><th>نقاط</th><th>صلاة</th><th>قرآن</th><th>ذكر</th><th>أخلاق</th><th>أوسمة</th><th>آخر تحديث</th><th></th></tr></thead><tbody>`;
   list.forEach(x=>{
     const old=now-x.ts>3*864e5,strip=x.days.split('').map(c=>`<i class="c${c}"></i>`).join('');
     h+=`<tr><td><b>${esc(x.n||'الطالب')}</b><small>${x.t==='m'?'إعدادي':'ابتدائي'}</small></td>
-<td><div class="mb"><i style="width:${Math.round(x.c/58*100>100?100:x.c/58*100)}%"></i></div><small>${x.c} / 59</small></td>
+<td><div class="mb"><i style="width:${Math.min(100,Math.round(x.c/58*100))}%"></i></div><small>${x.c} / 59</small></td>
 <td><div class="strip">${strip}</div></td><td>${x.s} <small>(${x.b})</small></td><td>${x.p}</td><td>${x.per[0]}</td><td>${x.per[1]}</td><td>${x.per[2]}</td><td>${x.per[3]}</td><td>${x.bd}</td>
 <td class="${old?'stale':''}">${new Date(x.ts).toLocaleDateString('ar',{month:'short',day:'numeric'})}${old?'<small>متوقف؟</small>':''}</td>
 <td><button class="btn ghost sm" data-a="supDel" data-id="${esc(x.id)}" aria-label="حذف">حذف</button></td></tr>`;
@@ -572,14 +624,15 @@ function supBodyHTML(){
   return h+'</tbody></table></div><div class="legend">خريطة الأيام: أخضر مكتمل · ذهبي جزئي · رمادي لم يبدأ. الأرقام تحت صلاة/قرآن/ذكر/أخلاق هي عدد الأيام المنجزة لكل مهمة، وبين القوسين أطول تتابع.</div>';
 }
 function openSup(){
-  openModal(`<h2>لوحة الإشراف</h2>
-<p style="margin:0 0 8px;color:var(--muted)">يرسل كل طالب «ملخص الإنجاز» ومعه رابط المتابعة. افتح الرابط على جهازك أو ألصق الرموز هنا (يمكن لصق عدة رموز دفعة واحدة)، وتُحفظ القائمة في متصفحك وتتحدّث عند وصول رمز أحدث للطالب نفسه.</p>
+  openModal(`<h2>لوحة الإشراف</h2><div id="supAuth"></div>
+<p style="margin:0 0 8px;color:var(--muted)"><b>إضافة يدوية (احتياطي):</b> يرسل الطالب «ملخص الإنجاز» ومعه رابط المتابعة. افتح الرابط على جهازك أو ألصق الرموز هنا (يمكن لصق عدة رموز دفعة واحدة).</p>
 <textarea class="sum" id="supIn" style="min-height:70px" placeholder="ألصق هنا نص الملخص أو الرابط أو الرموز التي تبدأ بـ BH1:"></textarea>
 <div class="actions" style="margin-top:8px"><button class="btn" data-a="supAdd">إضافة / تحديث</button>
 <select id="supSort" class="btn ghost" aria-label="الترتيب"><option value="name">ترتيب بالاسم</option><option value="days">الأكثر إنجازاً</option><option value="low">الأقل إنجازاً</option><option value="pts">الأعلى نقاطاً</option><option value="recent">الأحدث تحديثاً</option></select>
 <button class="btn ghost" data-a="supCsv">تصدير CSV</button><button class="btn danger sm" data-a="supClear">مسح القائمة</button><button class="btn ghost" data-a="close" style="margin-right:auto">إغلاق</button></div>
 <div id="supBody">${supBodyHTML()}</div>`,true);
   $('#modal').dataset.first='';
+  clearInterval(supTimer);renderAuth();if(syncOn())supTimer=setInterval(pull,30000);
 }
 function supCsv(){
   const rows=[['الاسم','المسار','الأيام المكتملة','النقاط','التتابع الحالي','أطول تتابع','صلاة','قرآن','ذكر','أخلاق','إجابات صحيحة','تحديات أسبوعية','أوسمة','آخر تحديث']];
@@ -653,7 +706,13 @@ document.addEventListener('click',e=>{
     case 'sup':openSup();break;
     case 'supAdd':{const r=supImport($('#supIn').value);$('#supIn').value='';$('#supBody').innerHTML=supBodyHTML();
       toast(r.found?`أُضيف ${r.add} · حُدّث ${r.upd}${r.bad?' · غير صالح '+r.bad:''}`:'لم أجد رمزاً صالحاً في النص');break}
-    case 'supDel':if(confirm('حذف هذا الطالب من لوحتك؟')){supSave(supLoad().filter(x=>x.id!==el.dataset.id));$('#supBody').innerHTML=supBodyHTML()}break;
+    case 'supLogin':{
+      const em=$('#sEm').value.trim(),pw=$('#sPw').value;if(!em||!pw){setSupStatus('أدخل البريد وكلمة المرور',true);break}
+      setSupStatus('جارٍ الدخول...');
+      signIn(em,pw).then(renderAuth).catch(()=>setSupStatus('بيانات الدخول غير صحيحة',true));break}
+    case 'supPull':setSupStatus('جارٍ التحديث...');pull();break;
+    case 'supLogout':AUTH=null;try{localStorage.removeItem(AKEY)}catch(x){}renderAuth();break;
+    case 'supDel':if(confirm('حذف هذا الطالب من لوحتك؟')){supRemote(el.dataset.id);supSave(supLoad().filter(x=>x.id!==el.dataset.id));$('#supBody').innerHTML=supBodyHTML()}break;
     case 'supClear':if(confirm('مسح قائمة الطلاب كلها من لوحتك؟')){supSave([]);$('#supBody').innerHTML=supBodyHTML()}break;
     case 'supCsv':supCsv();break;
     case 'copy':copyText($('#sumTxt').value);break;
@@ -680,6 +739,7 @@ if(location.hash.startsWith('#r=')){
   history.replaceState(null,'',location.pathname+location.search);
   openSup();toast(r.found?`أُضيف ${r.add} · حُدّث ${r.upd}`:'الرابط غير صالح');
 }else if(!S.track)openProfile(true);
+else syncPush();
 </script>
 </body>
 </html>
