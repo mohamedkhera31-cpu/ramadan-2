@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بُستان الهلال: برنامج الاستعداد لرمضان</title>
+<meta name="description" content="برنامج تربوي تفاعلي لطلاب المرحلتين الابتدائية والإعدادية للاستعداد لرمضان من 2 رجب إلى 30 شعبان.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#dff1f7; --sky2:#bfe3f0; --sky-d:#2b7396; --sky-dd:#1b4f6b;
+  --green:#5aa17f; --green-l:#e3f1ea; --green-d:#2f6b4f;
+  --ivory:#fbf8ef; --ivory2:#f4efe0;
+  --gold:#c9a24a; --gold-l:#f3e7c4; --gold-d:#9a7a2c;
+  --ink:#1f3340; --muted:#5d7280; --line:#e2dcc8;
+  --r:16px; --shadow:0 4px 18px rgba(31,51,64,.09);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Cairo','Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sky) 0,var(--ivory) 420px);line-height:1.8;font-size:16px}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+.app{max-width:1120px;margin:0 auto;padding:14px 14px 60px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:clamp(1.25rem,3.6vw,1.9rem);margin:0;color:var(--sky-dd);font-weight:800;line-height:1.3}
+.brand small{display:block;color:var(--muted);font-weight:600;font-size:.82rem}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;font-size:.9rem;color:var(--sky-dd)}
+.btn{border:1px solid transparent;border-radius:12px;padding:9px 18px;font-weight:700;background:var(--sky-d);color:#fff;transition:.15s}
+.btn:hover{background:var(--sky-dd)}
+.btn.gold{background:var(--gold);color:#2b2208}.btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:#fff;color:var(--sky-dd);border-color:var(--line)}.btn.ghost:hover{background:var(--ivory2)}
+.btn.danger{background:#fff;color:#a23b3b;border-color:#e6c4c4}
+.btn.sm{padding:5px 12px;font-size:.88rem}
+.btn:focus-visible,.day:focus-visible,.task:focus-within,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--ivory);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.card h2{margin:0 0 10px;font-size:1.2rem;color:var(--sky-dd);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .tag{font-size:.75rem;background:var(--gold-l);color:var(--gold-d);padding:1px 10px;border-radius:999px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:var(--green-d);line-height:1.2}
+.stat span{font-size:.8rem;color:var(--muted);font-weight:600}
+.garden{padding:0;overflow:hidden;margin-bottom:14px}
+.garden svg{display:block;width:100%;height:auto}
+.garden .cap{padding:12px 18px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.bar{flex:1 1 220px;height:12px;background:var(--ivory2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px;transition:width .6s}
+.capt{font-weight:700;color:var(--sky-dd)}
+.cols{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+.stack{display:grid;gap:14px}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dayhead .t{text-align:center}
+.dayhead .t b{font-size:1.3rem;color:var(--sky-dd)}
+.dayhead .t span{display:block;font-size:.85rem;color:var(--muted)}
+.note{font-size:.84rem;background:var(--gold-l);color:#6d5416;border-radius:10px;padding:6px 12px;margin:6px 0}
+.task{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;transition:.15s}
+.task:hover{border-color:var(--green)}
+.task.on{background:var(--green-l);border-color:var(--green)}
+.task input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--green);background:#fff;display:grid;place-items:center;margin-top:3px}
+.task.on .box{background:var(--green)}
+.box svg{width:16px;height:16px;opacity:0}.task.on .box svg{opacity:1}
+.task b{display:block;color:var(--green-d)}
+.task span{font-size:.93rem;color:var(--ink)}
+.quiz .cat{font-size:.78rem;background:var(--sky);color:var(--sky-dd);border-radius:99px;padding:1px 10px;font-weight:700}
+.quiz .q{font-weight:700;margin:8px 0;font-size:1.05rem}
+.opt{display:block;width:100%;text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:7px 0;color:var(--ink);transition:.15s}
+.opt:hover:not([disabled]){border-color:var(--sky-d);background:#f2f9fc}
+.opt.ok{background:var(--green-l);border-color:var(--green);font-weight:700}
+.opt.bad{background:#fbeaea;border-color:#d99;}
+.opt[disabled]{cursor:default}
+.fb{margin-top:10px;border-radius:12px;padding:12px 14px;background:var(--gold-l);border-right:5px solid var(--gold)}
+.fb b{color:var(--gold-d)}
+.fb p{margin:4px 0 0;font-size:.95rem}
+.wk .big{font-size:1.15rem;font-weight:800;color:var(--green-d)}
+.steps{display:flex;gap:5px;margin:8px 0 12px}
+.steps i{flex:1;height:8px;border-radius:5px;background:var(--line)}
+.steps i.done{background:var(--green)}.steps i.cur{background:var(--gold)}
+.wk p{margin:6px 0}
+.pledge{display:flex;gap:10px;align-items:center;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.pledge input{width:20px;height:20px;accent-color:var(--green)}
+.grid-h{font-weight:800;color:var(--sky-dd);margin:10px 0 6px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.day{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:2px 0;font-weight:700;color:var(--ink);line-height:1.3}
+.day small{display:block;font-size:.62rem;color:var(--muted);font-weight:600}
+.day.part{background:var(--gold-l);border-color:var(--gold)}
+.day.full{background:var(--green);border-color:var(--green-d);color:#fff}.day.full small{color:#e9f7ef}
+.day.sel{outline:3px solid var(--sky-d);outline-offset:1px}
+.legend{font-size:.78rem;color:var(--muted);margin-top:8px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.badge.off{opacity:.55;filter:grayscale(.85)}
+.badge b{display:block;font-size:.92rem;color:var(--sky-dd);margin-top:4px}
+.badge span{font-size:.76rem;color:var(--muted);display:block;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:70;width:min(92vw,420px)}
+.toast{background:var(--sky-dd);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:var(--shadow);animation:in .3s}
+.toast.gold{background:var(--gold-d)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#modal{position:fixed;inset:0;background:rgba(20,45,60,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:80;overflow:auto}
+#modal.show{display:flex}
+.mbox{background:var(--ivory);border-radius:20px;max-width:560px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:94vh;overflow:auto}
+.mbox.wide{max-width:900px}
+.mbox h2{margin:0 0 6px;color:var(--sky-dd)}
+.mbox label.f{display:block;font-weight:700;margin:12px 0 4px}
+.mbox input[type=text]{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.tracks{grid-template-columns:1fr}}
+.tr{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;cursor:pointer;display:block}
+.tr input{position:absolute;opacity:0}
+.tr b{color:var(--sky-dd);display:block}
+.tr small{color:var(--muted);line-height:1.5;display:block}
+.tr:has(input:checked){border-color:var(--gold);background:var(--gold-l)}
+.tr:has(input:focus-visible){outline:3px solid var(--sky-d)}
+.cert svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea.sum{width:100%;min-height:200px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.9rem;direction:rtl}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
+@media print{
+  body{background:#fff}
+  body.print-cert .app,body.print-cert .no-print,body.print-cert #toasts,body.print-cert #confetti{display:none!important}
+  body.print-cert #modal{position:static;background:none;display:block;padding:0}
+  body.print-cert .mbox{box-shadow:none;max-width:none;padding:0;background:none}
+  @page{size:A4 landscape;margin:8mm}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1b4f6b"/><path d="M30 10a15 15 0 1 0 0 28 12 12 0 1 1 0-28z" fill="#e8c35f"/><polygon points="35,14 36.6,18 41,18.3 37.6,21 38.8,25.2 35,22.8 31.2,25.2 32.4,21 29,18.3 33.4,18" fill="#e8c35f"/></svg>
+      <h1>بُستان الهلال<small>برنامج الاستعداد لرمضان · من 2 رجب إلى 30 شعبان</small></h1>
+    </div>
+    <div class="who">
+      <span class="chip" id="whoName"></span>
+      <span class="chip" id="whoTrack"></span>
+      <button class="btn ghost sm" data-a="profile">تعديل الاسم والمسار</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="الإحصاءات">
+    <div class="stat"><b id="sPts">0</b><span>النقاط</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>أيام متتالية (أطولها <em id="sBest" style="font-style:normal">0</em>)</span></div>
+    <div class="stat"><b id="sDays">0</b><span>يوماً مكتملاً من 59</span></div>
+    <div class="stat"><b id="sBadges">0</b><span>وساماً من 10</span></div>
+  </section>
+
+  <section class="card garden" aria-label="البستان">
+    <div id="garden"></div>
+    <div class="cap">
+      <span class="capt" id="gardenCap"></span>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barI" style="width:0"></i></div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <div class="stack">
+      <section class="card" id="dayCard"></section>
+      <section class="card quiz" id="quizCard"></section>
+    </div>
+    <div class="stack">
+      <section class="card wk" id="weekCard"></section>
+      <section class="card" id="gridCard"></section>
+    </div>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>الأوسمة</h2>
+    <div class="badges" id="badges"></div>
+    <div class="actions">
+      <button class="btn gold" data-a="cert">شهادة إنجاز</button>
+      <button class="btn" data-a="export">نسخ / إرسال ملخص الإنجاز</button>
+      <button class="btn danger sm" data-a="reset" style="margin-right:auto">مسح كل البيانات</button>
+    </div>
+  </section>
+  <footer>تُحفظ بياناتك في متصفحك فقط على هذا الجهاز · بُستان الهلال</footer>
+</div>
+
+<canvas id="confetti"></canvas>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* ================= البيانات ================= */
+const KEY='bustan-hilal-v1';
+const TRACKS={
+  p:{name:'المرحلة الابتدائية',badgeName:'وسام البرعم المثابر',tasks:[
+    {k:'salah',t:'الصلاة',d:'المحافظة على الصلوات الخمس في وقتها مع إتقان الوضوء.'},
+    {k:'quran',t:'القرآن',d:'قراءة نصف صفحة (أو 5 آيات) بتركيز.'},
+    {k:'dhikr',t:'الذكر والدعاء',d:'أذكار الصباح أو المساء المختصرة + دعاء بلوغ رمضان: «اللهم بلّغنا رمضان».'},
+    {k:'akhlaq',t:'الأخلاق وبناء الشخصية',d:'برّ الوالدين (استجابة فورية دون تذمّر) وحفظ اللسان من السخرية.'}]},
+  m:{name:'المرحلة الإعدادية',badgeName:'وسام الفارس المثابر',tasks:[
+    {k:'salah',t:'الصلاة',d:'الصلوات الخمس في وقتها (والجماعة قدر الاستطاعة) + سنة الفجر أو الوتر.'},
+    {k:'quran',t:'القرآن',d:'قراءة صفحتين يومياً بتدبّر مع معرفة معنى كلمة جديدة.'},
+    {k:'dhikr',t:'الذكر والدعاء',d:'أذكار الصباح والمساء كاملة + دعاء نبوي في السجود.'},
+    {k:'akhlaq',t:'الأخلاق وبناء الشخصية',d:'ضبط النفس (تقليل الشاشات 30 دقيقة) + خدمة لأهل البيت + حفظ اللسان.'}]}
+};
+const WEEKS=[
+ ['الانضباط في الوقت','التزم بموعد ثابت لكل صلاة ولنومك، وجهّز ما تحتاجه قبل الوقت بدقائق.','اضبط منبّهاً لكل صلاة ولا تؤجّلها بعد الأذان.'],
+ ['صحبة القرآن','اجعل لك وِرداً يومياً في وقت ثابت، وأنهِه قبل أي ترفيه.','اكتب في دفترك كل يوم آية أثّرت فيك أو كلمة تعلّمت معناها.'],
+ ['نظافة اللسان','امتنع عن السخرية والغيبة والألفاظ الجارحة طوال الأسبوع.','سجّل كل مرة ضبطت فيها لسانك وقت الغضب أو المزاح.'],
+ ['المسؤولية في البيت','اختر مهمة ثابتة في البيت (ترتيب، مائدة، مساعدة صغيرة) وأنجزها دون أن يُطلب منك.','اسأل والديك: ما المهمة التي تخفف عنكم أكثر؟'],
+ ['التدرّب على الصيام','جرّب صيام نصف يوم أو يوماً كاملاً بحسب طاقتك وبتوجيه أهلك، وأفطر على تمر أو ماء.','تدرّب على السحور وعلى ترك الأكل بين الوجبات.'],
+ ['الصدقة والعطاء','خصّص جزءاً من مصروفك أو وقتك لمساعدة محتاج، سرّاً قدر الإمكان.','ضع صندوق صدقة صغيراً وأضف إليه كل يوم ولو القليل.'],
+ ['الصحبة الصالحة','اختر صديقاً صالحاً وتعاونا على طاعة أو دراسة، وابتعد عن مجالس اللغو.','ادعُ زميلاً لمراجعة درس أو لقراءة ورد معاً.'],
+ ['خطة ليلة الهلال','اكتب خطتك لرمضان: وقت القرآن، الصلاة، الصدقة، وعادات ستتركها، ثم اعرضها على والديك.','حدّد هدفاً واحداً واضحاً لكل مجال، واجعله قابلاً للقياس.']
+];
+const CATS=['موقف وتصرّف عملي','فقه الصيام والصلاة','من السيرة والصحابة','معاني كلمات قرآنية'];
+/* [سؤال، الإجابة الصحيحة، خطأ1، خطأ2، فائدة (سطران مفصولان بـ |)] — موضع الصحيحة يُحدَّد برمجياً */
+const Q=[
+['تعاهدت مع نفسك أن تنام مبكراً لتقوم لصلاة الفجر، لكن صديقك دعاك لمشاهدة مقطع طويل قبل النوم. ما التصرف الأنسب؟','أعتذر بلطف وألتزم بموعد نومي','أشاهد معه ثم أنام متأخراً وأرجو أن أستيقظ','أنام دون أن أضبط المنبّه','من أراد الفجر صنع له مقدّمات من أول الليل، فالالتزام يبدأ بقرار صغير في وقته.|والاعتذار اللطيف لا يخسّرك صديقك، لكنه يحفظ لك وقتك وعبادتك.'],
+['ما الذي يُبطل الوضوء من الآتي؟','خروج شيء من السبيلين كالبول','غسل الوجه مرة ثانية','قراءة القرآن','الوضوء مفتاح الصلاة، ومن أتقنه عرف ما يحفظه وما ينقضه.|ومعرفة النواقض تغنيك عن الوسوسة وتجعل عبادتك على بصيرة.'],
+['من هو الصحابي الذي كان أول من أذّن للصلاة في الإسلام؟','بلال بن رباح','عمر بن الخطاب','أنس بن مالك','اختار النبي ﷺ بلالاً لحسن صوته وصدق إيمانه، لا لنسبه أو مكانته الاجتماعية.|فالقيمة الحقيقية في الإيمان والعمل، لا في الأصل ولا في المظهر.'],
+['ما معنى «الصِّراط» في قوله تعالى: ﴿اهدنا الصراط المستقيم﴾؟','الطريق الواضح','النهر الكبير','الجبل العالي','نكرر هذه الآية في كل ركعة لأن حاجتنا إلى الهداية أعظم من حاجتنا إلى الطعام.|فاسأل الله الثبات على الطريق الواضح كلما قرأت الفاتحة.'],
+['وعدت والدك بترتيب غرفتك قبل العصر، ثم طلب منك أمراً آخر قبل أن تبدأ. ما التصرف الأحسن؟','أستجيب فوراً ثم أعود لما وعدت به','أتجاهل الطلب حتى أنتهي من كل شيء','أوافق ظاهراً وأتأخر عمداً','الاستجابة الفورية دون تذمّر من أعظم صور البرّ بالوالدين.|وإتمام الوعد بعد ذلك يجمع لك برّ الوالدين وصدق الوعد معاً.'],
+['إذا أكل الصائم أو شرب ناسياً في نهار رمضان ثم تذكّر، ماذا يفعل؟','يمسك فوراً ويُتمّ صومه وصيامه صحيح','يقطع صيامه ويقضي ذلك اليوم','يُتمّ صومه ويكفّر بالإطعام','قال النبي ﷺ: «من نسي وهو صائم فأكل أو شرب فليُتمّ صومه فإنما أطعمه الله وسقاه» متفق عليه.|فالنسيان معفوّ عنه، والدين يُسر لا حرج فيه.'],
+['من الصحابي الذي رافق النبي ﷺ في رحلة الهجرة من مكة إلى المدينة؟','أبو بكر الصديق','علي بن أبي طالب','عثمان بن عفان','قال له النبي ﷺ وهما في الغار: «لا تحزن إن الله معنا».|والصحبة الصالحة تثبّتك في الشدة وتذكّرك بالله حين يضعف اليقين.'],
+['ما معنى «تَقْفُ» في قوله تعالى: ﴿ولا تقفُ ما ليس لك به علم﴾؟','لا تتبع','لا تُسرع','لا تنسَ','الآية تعلّمنا ألا نردّد خبراً أو ظنّاً بلا تثبّت.|وهذا أساس حفظ اللسان في زمن تنتشر فيه الإشاعات.'],
+['سمعت زميلاً ينشر خبراً عن آخر ولا تتأكد من صحته. ما التصرف الصحيح؟','أتثبّت وأمتنع عن نشره إن لم أتيقّن','أنقله لغيري كي لا يفوتهم','أضيف إليه من عندي ليكون مثيراً','قال النبي ﷺ: «كفى بالمرء كذباً أن يحدّث بكل ما سمع» رواه مسلم.|التثبّت قبل النقل حماية لسمعة الناس ولدينك.'],
+['متى يبدأ الصيام اليومي ومتى ينتهي؟','من طلوع الفجر الصادق إلى غروب الشمس','من طلوع الشمس إلى غروبها','من الفجر إلى منتصف الليل','قال تعالى: ﴿وكلوا واشربوا حتى يتبيّن لكم الخيط الأبيض من الخيط الأسود من الفجر ثم أتمّوا الصيام إلى الليل﴾.|وضبط الوقت جزء من إتقان العبادة، فاعتمد التقويم الموثوق لمنطقتك.'],
+['ما اسم أول معركة كبرى انتصر فيها المسلمون في السنة الثانية للهجرة؟','غزوة بدر','غزوة أحد','غزوة الخندق','وقعت غزوة بدر في رمضان من السنة الثانية للهجرة، وكان المسلمون قلّة قليلة.|فالنصر يأتي مع الصبر والأخذ بالأسباب والتوكل على الله.'],
+['ما معنى «تنابزوا بالألقاب» في سورة الحجرات؟','ينادي بعضهم بعضاً بألقاب يكرهها','يتبادلون الهدايا','يتسابقون في الخير','نهى القرآن أن ننادي الناس بما يكرهون من الألقاب.|وحسن الخطاب بين الزملاء علامة قوة في الخلق لا ضعف.'],
+['زميلك سخر منك أمام الأصدقاء وأغضبك، ما التصرف الذي يدل على القوة الحقيقية؟','أضبط نفسي وأحدّثه لاحقاً بهدوء','أردّ بسخرية أشدّ منها','أقاطعه وأحرّض الآخرين عليه','قال النبي ﷺ: «ليس الشديد بالصُّرَعة، إنما الشديد الذي يملك نفسه عند الغضب» متفق عليه.|القوة الحقيقية ضبط الانفعال لا إثبات الغلبة.'],
+['ما حكم السحور في الصيام؟','سنّة مستحبة فيه بركة','ركن لا يصح الصوم بدونه','محرّم','قال النبي ﷺ: «تسحّروا فإن في السحور بركة» متفق عليه.|وتأخير السحور قبيل الفجر أفضل ما لم يُخشَ طلوعه.'],
+['من أول من آمن بالنبي ﷺ حين نزل عليه الوحي؟','خديجة بنت خويلد رضي الله عنها','عائشة رضي الله عنها','فاطمة رضي الله عنها','ثبّتته بقولها: «كلا والله لا يخزيك الله أبداً»، وذكرت صلة الرحم وإكرام الضيف.|فحسن الخلق يصير سبب الطمأنينة حين تشتد الأمور.'],
+['ما معنى «خاشعون» في قوله تعالى: ﴿الذين هم في صلاتهم خاشعون﴾؟','ساكنون خاضعون بقلوبهم','مسرعون','كثيرو الحركة','الخشوع حضور القلب وسكون الجوارح بين يدي الله.|ويعين عليه الطمأنينة في الركوع والسجود وفهم ما تقرأ.'],
+['أمامك واجب مدرسي وقد دخل وقت صلاة العصر. ما الترتيب الأنسب؟','أصلّي في وقتها ثم أُكمل الواجب بتركيز','أؤخر الصلاة حتى أنهي الواجب','أصلّي دون وضوء لأوفّر الوقت','سُئل النبي ﷺ: أيّ العمل أحبّ إلى الله؟ قال: «الصلاة على وقتها» متفق عليه.|وتقديم الصلاة يمنح الدراسة بركة ويزيد التركيز.'],
+['أيٌّ مما يلي لا يُفسد الصيام؟','السواك والمضمضة دون مبالغة','تعمّد الأكل','تعمّد القيء','السواك سنّة للصائم وغيره، والمضمضة مباحة مع الحرص ألا يصل الماء إلى الجوف.|وقال النبي ﷺ: «لولا أن أشقّ على أمتي لأمرتهم بالسواك عند كل صلاة» متفق عليه.'],
+['أيّ مكان كان النبي ﷺ يخلو فيه للعبادة والتفكّر قبل نزول الوحي؟','غار حراء','جبل أحد','غار ثور','كان النبي ﷺ يخلو بالتفكّر والعبادة قبل أن ينزل عليه الوحي.|وللمسلم أوقات هدوء يراجع فيها نفسه ويقوّي صلته بربه.'],
+['ما معنى «الفرقان» الذي هو من أسماء القرآن الكريم؟','الفارق بين الحق والباطل','الدعاء المأثور','كتاب الأخبار القديمة','سُمّي القرآن فرقاناً لأنه ميزان نفرّق به بين الصواب والخطأ.|فاجعل لك معه وقتاً ثابتاً تحاسب به أفكارك وسلوكك.'],
+['تأخرت عن موعد تسليم مهمة بسبب التسويف. ما الخطوة الأولى الصحيحة؟','أعترف بتقصيري وأضع خطة لإنجازها فوراً','أختلق عذراً لا صحة له','أُهمل المهمة نهائياً','الصدق مع النفس أول خطوة في الإصلاح، والاعتذار الصادق يحفظ الثقة.|وتقسيم المهمة إلى خطوات صغيرة يقهر التسويف.'],
+['ما حكم من أفطر في رمضان بسبب مرض يُرجى شفاؤه؟','يقضي الأيام التي أفطرها بعد الشفاء','لا شيء عليه مطلقاً','يصوم ضعف عدد الأيام','قال تعالى: ﴿فمن كان منكم مريضاً أو على سفر فعدّة من أيام أُخر﴾.|رخّص الله للمريض والمسافر رحمةً بهم، وقضاء ما فات واجب لاحقاً.'],
+['لماذا لُقّب أبو بكر رضي الله عنه بالصدّيق؟','لمسارعته إلى تصديق النبي ﷺ وثقته بصدقه','لأنه كان أكبر الصحابة سنّاً','لأنه كان تاجراً غنياً','سارع أبو بكر إلى التصديق ثقةً بصدق النبي ﷺ ومعرفةً بأخلاقه.|والثقة تُبنى بطول المعرفة بالأخلاق، فاحرص أن يُعرف عنك الصدق.'],
+['ما معنى «القيّوم» في آية الكرسي؟','القائم بتدبير شؤون خلقه','الذي يغفل أحياناً','الذي لا يعلم الغيب','«الحيّ القيّوم» اسمان عظيمان جاءا في آية الكرسي، وهي أعظم آية في كتاب الله كما صحّ في الحديث.|فاحرص على قراءتها بعد الصلوات وقبل النوم.'],
+['طلبت أمك مساعدتها في المطبخ وأنت تلعب لعبة إلكترونية. ما التصرف الأفضل؟','أوقف اللعب وأساعدها بطيب نفس','أطلب منها الانتظار ساعة','أتظاهر أني لم أسمع','كان النبي ﷺ يكون في مهنة أهله، أي في خدمتهم، فإذا حضرت الصلاة خرج إليها (رواه البخاري).|فخدمة البيت خُلُق نبوي وتواضع يرفع صاحبه.'],
+['ما حكم الصلاة بغير وضوء؟','لا تصح حتى يتوضأ','تصح إذا خشي فوات الجماعة','تصح في النافلة فقط','قال النبي ﷺ: «لا يقبل الله صلاة أحدكم إذا أحدث حتى يتوضأ» متفق عليه.|فالطهارة شرط للصلاة، وإتقان الوضوء بداية الخشوع.'],
+['ماذا فعل النبي ﷺ حين دخل مكة فاتحاً وقد آذاه أهلها سنوات؟','عفا عنهم عفواً عاماً','عاقبهم جميعاً','أخرجهم من ديارهم','عفا النبي ﷺ وهو قادر على الانتقام، فكان العفو عن قدرة أعلى مراتب الخلق.|ومن عفا عند المقدرة كسب القلوب وأراح نفسه.'],
+['ما معنى «الغيب» في قوله تعالى: ﴿الذين يؤمنون بالغيب﴾؟','ما غاب عن الحواس وأخبر به الوحي','ما نراه بأعيننا','الخيال والأحلام','من الإيمان بالغيب الإيمان بالله والملائكة والبعث والجنة والنار.|وهو يمنح القلب طمأنينة ويدفع صاحبه لمراقبة الله في السر والعلن.'],
+['انتهى شهر رجب، فما أفضل ما تفعله عند مراجعة نفسك؟','أكتب ما نجحت فيه وما قصّرت فيه وأضع خطة لشعبان','أنتظر رمضان لأبدأ من الصفر','أتجاهل التقصير ولا أفكر فيه','المحاسبة الدورية تحوّل التجربة إلى خبرة تنمو.|والبداية الجادة قبل رمضان بأسابيع أثبت من الحماس المتأخر.'],
+['ما التوجيه النبوي في الصيام قبل رمضان بيوم أو يومين؟','ألا يُتقدَّم رمضان بصوم يوم أو يومين إلا لمن له عادة صيام معتادة','يجب صوم آخر يوم من شعبان احتياطاً','يُمنع الصيام في شعبان كله','ثبت أن النبي ﷺ كان يكثر الصيام في شعبان، ونهى عن تقدّم رمضان بيوم أو يومين.|فالسنة التدرّج في الصيام مع ترك الاحتياط المفرط.'],
+['أيّ صحابي لقّبه النبي ﷺ بـ «أمين هذه الأمة»؟','أبو عبيدة بن الجراح','سعد بن أبي وقاص','زيد بن ثابت','لقّبه النبي ﷺ بالأمين لما اشتهر به من الأمانة والصدق (رواه البخاري).|والأمانة رأس مال المسلم في دراسته وبيته وبين أصدقائه.'],
+['ما معنى «اليُسر» في قوله تعالى: ﴿يريد الله بكم اليسر ولا يريد بكم العسر﴾؟','السهولة والتخفيف','الصعوبة والمشقة','الانتظار الطويل','جاءت هذه الجملة في آيات الصيام لتبيّن أن العبادة رحمة لا عبء.|فتدرّج في عبادتك واستعن بالله ولا تُحمّل نفسك ما لا تطيق.'],
+['تشعر بجوع شديد أثناء صيام تدريبي، وعرض عليك زميل طعاماً. ما التصرف؟','أعتذر بلطف وأذكّر نفسي بنيّتي','آكل سراً فلا يراني أحد','أقطع الصيام وأخبر الجميع بضعفي','الصيام تدريب على المراقبة؛ فمن صبر عن المباح لله كان على ترك الحرام أصبر.|وصيام الاثنين والخميس سنّة يتدرّب بها الصائم قبل رمضان.'],
+['متى يُصبح الإنسان مكلّفاً بصيام رمضان؟','بالبلوغ مع العقل والقدرة','منذ ولادته','عند بلوغه الثلاثين','يُشرع تدريب الصغار على الصيام قبل البلوغ بحسب طاقتهم من غير إرهاق.|وبعد البلوغ يصبح الصيام واجباً على من استطاع.'],
+['ما أول ما نزل من القرآن الكريم؟','﴿اقرأ باسم ربك الذي خلق﴾','﴿قل هو الله أحد﴾','﴿يا أيها المدثر﴾','بدأ الوحي بالأمر بالقراءة والعلم، فكان العلم أول رسالة للأمة.|فاجعل لك نصيباً يومياً من القراءة والتعلّم.'],
+['ما معنى «التقوى» التي هي غاية الصيام في قوله: ﴿لعلكم تتقون﴾؟','أن تجعل بينك وبين ما يسخط الله وقاية بطاعته','الخوف من الناس','كثرة الكلام في الدين','غاية الصيام التقوى، أي استشعار مراقبة الله في السر والعلن.|فليس الصيام جوعاً وعطشاً فقط، بل تهذيب للسلوك.'],
+['معك مصروف قليل، وترى زميلاً لا يملك ثمن وجبته. ما التصرف الأكرم؟','أشاركه ما معي بلطف دون منّ','أخبر الجميع بما فعلت','أتجاهله فلست مسؤولاً عنه','قال النبي ﷺ: «ما نقصت صدقة من مال» رواه مسلم.|والعطاء الخفيّ يحفظ كرامة المحتاج ويصفّي نيّة المعطي.'],
+['متى يحين وقت الإفطار؟','عند غروب الشمس وتحقّق دخول المغرب','عند دخول وقت العشاء','عند الشعور بالجوع الشديد','قال النبي ﷺ: «لا يزال الناس بخير ما عجّلوا الفطر» متفق عليه.|وكان ﷺ يفطر على رطب أو تمر أو ماء.'],
+['ماذا فعل مصعب بن عمير حين أرسله النبي ﷺ إلى المدينة؟','علّم الناس القرآن ودعاهم بالحكمة فأسلم كثيرون','قاد جيشاً للقتال','اشتغل بالتجارة فقط','كان مصعب شاباً ترك رفاهية بيته ثم صار سفيراً للعلم والخلق.|فالشباب قادرون على التأثير حين يجتمع العلم مع حسن الخلق.'],
+['ما معنى «يتدبّرون» في قوله تعالى: ﴿أفلا يتدبّرون القرآن﴾؟','يتأمّلون معانيه ليعملوا به','يحفظونه بسرعة فقط','يقرؤونه دون فهم','التدبّر أن تسأل: ماذا تقول لي هذه الآية؟ وماذا أغيّر في سلوكي؟|وصفحة تتدبّرها أنفع غالباً من صفحات تمرّ عليها دون وعي.'],
+['اختلفت مع أخيك على الجهاز الإلكتروني وارتفع صوتك. ما الأفضل؟','أخفض صوتي وأقترح نظام أدوار عادلاً','أرفع صوتي حتى يستجيب','أخبر والدي لأنفرد بالجهاز','قال النبي ﷺ: «ما كان الرفق في شيء إلا زانه» رواه مسلم.|والحلول العادلة تقلّل الخصام وتبني الثقة بين الإخوة.'],
+['أيّ مما يلي ركن لا تصح الصلاة بدونه؟','الركوع','رفع اليدين عند التكبير','الدعاء بعد التسليم','للصلاة أركان لا تصح إلا بها كالركوع والسجود، وسنن تكمّلها.|ومعرفة الفرق بين الركن والسنّة تجعلك أدقّ في أدائها.'],
+['ماذا فعل النبي ﷺ بين المهاجرين والأنصار بعد الهجرة؟','آخى بينهم فتقاسموا الودّ والعون','منع الاختلاط بينهم','جعلهم فريقين متنافسين','صنعت المؤاخاة مجتمعاً متراحماً يقدّم فيه كل فرد العون لأخيه.|فالصحبة الصالحة عطاء متبادل لا أخذ فقط.'],
+['ما معنى «الأسوة» في قوله تعالى: ﴿لقد كان لكم في رسول الله أسوة حسنة﴾؟','القدوة التي يُقتدى بها','العقوبة','الهدية','أُمرنا بالاقتداء بالنبي ﷺ في خلقه وعبادته ومعاملته.|ومن أحسن اختيار القدوة سهل عليه أن يحسن السلوك.'],
+['صديقك يدعوك للسهر الطويل على الألعاب في ليالي الدراسة. ما التصرف؟','أعتذر بلطف وأقترح نشاطاً نافعاً بدل ذلك','أوافق كي لا أخسره','أسهر معه سراً','قال النبي ﷺ: «المرء على دين خليله فلينظر أحدكم من يخالل» رواه أبو داود والترمذي.|والصديق الصالح يعينك على وقتك وعبادتك ولا يسرقهما منك.'],
+['ما المقصود بصلاة التراويح؟','صلاة نافلة تُصلّى في ليالي رمضان بعد العشاء','صلاة فرض سادسة','صلاة تُؤدّى قبل الفجر فقط','قال النبي ﷺ: «من قام رمضان إيماناً واحتساباً غُفر له ما تقدّم من ذنبه» متفق عليه.|وفي صلاتها جماعة مع الأسرة تقوية للمودة.'],
+['ما اسم المسجد الذي أسّسه النبي ﷺ أول وصوله إلى المدينة قرب ديار بني عمرو بن عوف؟','مسجد قباء','المسجد الأقصى','مسجد الخيف','كان من أوائل أعمال النبي ﷺ بعد الهجرة بناء المسجد، فهو مركز العبادة والعلم والمجتمع.|فاجعل لقلبك نصيباً من المسجد بحضور الجماعة ما استطعت.'],
+['ما معنى «أوّاب» في قوله تعالى: ﴿إنه كان للأوّابين غفوراً﴾؟','كثير الرجوع إلى الله بالتوبة','كثير السفر','كثير الكلام','من صفات عباد الله الأوّابين سرعة الرجوع إلى الله كلما زلّوا.|والتوبة بعد الخطأ تمحوه وترفع صاحبها.'],
+['اطّلعت على سرّ صديقك وطلب منك الكتمان. ما التصرف؟','أحفظ السرّ ما لم يكن فيه خطر يستوجب إبلاغ راشد موثوق','أنشره بين الأصدقاء','أستعمله ضده عند الخلاف','قال النبي ﷺ: «المجالس بالأمانة» رواه أبو داود.|حفظ السر أمانة، لكن إن كان فيه خطر على صاحبه فأخبر راشداً موثوقاً.'],
+['كيف يثبت دخول شهر رمضان؟','برؤية الهلال أو إكمال شعبان ثلاثين يوماً حسب ما تعلنه الجهة المعتمدة في بلدك','بحسب رغبة كل فرد','بمرور تسعة وعشرين يوماً دائماً','قال النبي ﷺ: «صوموا لرؤيته وأفطروا لرؤيته، فإن غُبّي عليكم فأكملوا عدّة شعبان ثلاثين» متفق عليه.|ولذلك كان اليوم الأخير من شعبان (يوم 30) اختيارياً في البرنامج بحسب رؤية الهلال.'],
+['ما الذي اشتهر به سلمان الفارسي رضي الله عنه في غزوة الخندق؟','اقترح حفر الخندق حول المدينة','قاد الجيش','حمل الراية','أخذ النبي ﷺ برأي سلمان وهو غير عربي، فالحكمة تُقبل ممن جاء بها.|ومن التواضع قبول النصيحة الصحيحة من أي إنسان.'],
+['ما معنى «عاكفون» في قوله تعالى: ﴿ولا تباشروهنّ وأنتم عاكفون في المساجد﴾؟','ملازمون للمسجد للعبادة','مسافرون','نائمون','الاعتكاف لزوم المسجد لطاعة الله، ويكثر في العشر الأواخر من رمضان.|وإن لم تعتكف فاجعل لك خلوة يومية قصيرة مع القرآن.'],
+['قرب نهاية شعبان شعرت بفتور وقلّ التزامك بالمهام. ما الأنسب؟','أعود فوراً بخطوة صغيرة وأذكّر نفسي بهدفي','أتوقف حتى يبدأ رمضان','أترك البرنامج كله','قال النبي ﷺ: «أحبّ الأعمال إلى الله أدومها وإن قلّ» متفق عليه.|فالرجوع السريع بعد الفتور أهم من الكمال المؤقت.'],
+['ماذا يقول الصائم إذا شاتمه أحد أو قاتله؟','إني صائم','أردّ عليه بمثل ما قال','أصرخ حتى يسكت','قال النبي ﷺ: «وإن امرؤ قاتله أو شاتمه فليقل: إني صائم» متفق عليه.|فالصيام يحجز اللسان عن الردّ بالمثل ويدرّب على الحلم.'],
+['ما الذي قدّمه أبو بكر رضي الله عنه حين حثّ النبي ﷺ على الصدقة في تجهيز جيش تبوك؟','جاء بماله كله وقال: «أبقيتُ لهم الله ورسوله»','تصدّق بنصف ماله','لم يتصدّق بشيء','روى أبو داود والترمذي أن أبا بكر جاء بماله كله، وأن عمر جاء بنصفه.|والعطاء الصادق علامة يقين بأن الرزق بيد الله.'],
+['ما معنى «الأمّارة» في قوله تعالى: ﴿إن النفس لأمّارة بالسوء﴾؟','كثيرة الأمر بالسوء','كثيرة الصمت','تحب الطاعة دائماً','النفس تميل أحياناً إلى الكسل والهوى، وتحتاج إلى مجاهدة ومحاسبة.|ورمضان مدرسة لترويضها على الصبر وترك الشهوات المباحة طاعةً لله.'],
+['ليلة الهلال: ما الخطة العملية الأفضل لدخول رمضان؟','أرتّب نومي وجدولي، وأنوي نيّة صالحة وأدعو','أسهر حتى الفجر في الترفيه','أؤجّل التفكير إلى اليوم الأول','كان النبي ﷺ يقول عند رؤية الهلال: «اللهم أهِلّه علينا بالأمن والإيمان والسلامة والإسلام».|والدعاء مع حسن الإعداد يجمع التوكل والأخذ بالأسباب.'],
+['ما حكم زكاة الفطر؟','واجبة تُخرج قبل صلاة العيد','مستحبة لا تجب على أحد','تجب في آخر يوم من شعبان','فرضها النبي ﷺ طُهرةً للصائم من اللغو والرفث وطُعمةً للمساكين (رواه أبو داود).|وإشراك الصغار في إخراجها يغرس فيهم الإحساس بالآخرين.'],
+['في أي شهر نزل القرآن الكريم؟','رمضان','رجب','شعبان','قال تعالى: ﴿شهر رمضان الذي أُنزل فيه القرآن هدىً للناس﴾.|وبهذا تكتمل رحلة بستانك بدخول شهر النور؛ فاستقبله بقلب مستعد.']
+];
+
+/* ================= الحالة ================= */
+function def(){return {name:'',track:null,sel:null,done:{},quiz:{},wk:{},badges:{}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')return Object.assign(def(),s)}catch(e){}return def()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=59;
+const label=d=>d<=29?(d+1)+' رجب':(d-29)+' شعبان';
+const weekOf=d=>Math.min(8,Math.ceil(d/7));
+const weekDays=w=>{const a=[];const e=w===8?58:w*7;for(let d=(w-1)*7+1;d<=e;d++)a.push(d);return a};
+const tracks=()=>TRACKS[S.track||'p'];
+const dayDone=d=>{const a=S.done[d];return !!a&&a.length===4&&a.every(x=>x===1)};
+const dayCount=d=>(S.done[d]||[]).filter(x=>x===1).length;
+function qView(d){
+  const q=Q[d-1], p=(d*2+Math.floor(d/3))%3, others=[q[2],q[3]], opts=[];
+  for(let i=0;i<3;i++)opts.push(i===p?q[1]:others.shift());
+  return {q:q[0],opts,ok:p,fb:q[4].split('|'),cat:CATS[(d-1)%4]};
+}
+function curDay(){
+  if(S.sel>=1&&S.sel<=N)return S.sel;
+  for(let d=1;d<=N;d++)if(!dayDone(d))return d;
+  return N;
+}
+function stats(){
+  let c=0,tasks=0,qc=0,best=0,run=0,last=0;const per=[0,0,0,0];
+  for(let d=1;d<=N;d++){
+    const a=S.done[d]||[];
+    for(let i=0;i<4;i++)if(a[i]===1){tasks++;per[i]++}
+    if(dayDone(d)){c++;run++;if(run>best)best=run;last=run}else run=0;
+    const qa=S.quiz[d];if(qa!==undefined&&qa===qView(d).ok)qc++;
+  }
+  // التتابع الحالي: السلسلة المنتهية عند آخر يوم مكتمل
+  let mx=0;for(let d=N;d>=1;d--)if(dayDone(d)){mx=d;break}
+  let streak=0;for(let d=mx;d>=1&&mx&&dayDone(d);d--)streak++;
+  const wkp=Object.keys(S.wk).filter(k=>S.wk[k]).length;
+  const pts=tasks*10+c*20+qc*15+wkp*30;
+  return {c,tasks,qc,best,streak,per,pts,wkp};
+}
+
+/* ================= الأوسمة ================= */
+function badgeDefs(st){
+  const T=tracks();
+  const weekFull=()=>{for(let w=1;w<=8;w++)if(weekDays(w).every(dayDone))return true;return false};
+  const range=(a,b)=>{for(let d=a;d<=b;d++)if(!dayDone(d))return false;return true};
+  return [
+   {id:'seed',n:'بذرة الانطلاق',d:'إتمام مهام يوم كامل',ic:'seed',ok:st.c>=1},
+   {id:'salah',n:'وسام الانضباط',d:'الصلاة في 10 أيام',ic:'clock',ok:st.per[0]>=10},
+   {id:'quran',n:'وسام صديق القرآن',d:'القراءة في 15 يوماً',ic:'book',ok:st.per[1]>=15},
+   {id:'dhikr',n:'وسام الذاكرين',d:'الذكر في 15 يوماً',ic:'lamp',ok:st.per[2]>=15},
+   {id:'akhlaq',n:'وسام حُسن الخلق',d:'مهام الأخلاق في 15 يوماً',ic:'leaf',ok:st.per[3]>=15},
+   {id:'week',n:'وسام الثبات الأسبوعي',d:'إتمام أسبوع كامل',ic:'shield',ok:weekFull()},
+   {id:'streak',n:T.badgeName,d:'14 يوماً متتالياً',ic:'star',ok:st.best>=14},
+   {id:'wise',n:'وسام الفطنة',d:'10 إجابات صحيحة',ic:'bulb',ok:st.qc>=10},
+   {id:'rajab',n:'وسام حصاد رجب',d:'إتمام أيام رجب كلها',ic:'tree',ok:range(1,29)},
+   {id:'hilal',n:'وسام اكتمال الهلال',d:'إتمام الأيام 1–58',ic:'moon',ok:range(1,58)}
+  ];
+}
+function icon(k,on){
+  const g=on?'#c9a24a':'#9aa7ad',f=on?'#e8c35f':'#c9d1d5',b=on?'#2f6b4f':'#8b979d';
+  const P={
+   seed:`<ellipse cx="24" cy="36" rx="14" ry="5" fill="${b}"/><path d="M24 34V22" stroke="${b}" stroke-width="3" stroke-linecap="round"/><path d="M24 24c-8 0-11-6-11-10 8 0 11 4 11 10zM24 22c0-6 4-10 11-10 0 6-4 10-11 10z" fill="${f}"/>`,
+   clock:`<circle cx="24" cy="24" r="15" fill="${f}" stroke="${g}" stroke-width="3"/><path d="M24 14v10l7 4" stroke="${b}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   book:`<path d="M8 13c6-2 12-1 16 3 4-4 10-5 16-3v24c-6-2-12-1-16 3-4-4-10-5-16-3z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 16v24" stroke="${g}" stroke-width="2.5"/>`,
+   lamp:`<path d="M24 6v5M17 11h14l3 8v14c0 3-3 5-10 5s-10-2-10-5V19z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="26" r="4" fill="${b}"/>`,
+   leaf:`<path d="M10 38C8 20 20 8 40 8c0 20-12 32-30 30z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 38C20 28 28 20 34 14" stroke="${b}" stroke-width="2.5" fill="none"/>`,
+   shield:`<path d="M24 6l15 5v12c0 10-7 16-15 19C16 39 9 33 9 23V11z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 24l5 5 9-10" stroke="${b}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+   star:`<polygon points="24,5 29,18 43,18 32,27 36,41 24,33 12,41 16,27 5,18 19,18" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/>`,
+   bulb:`<path d="M24 6a12 12 0 0 0-7 22c1 1 2 3 2 5h10c0-2 1-4 2-5A12 12 0 0 0 24 6z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 38h10M21 42h6" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/>`,
+   tree:`<rect x="21" y="26" width="6" height="14" rx="2" fill="${b}"/><circle cx="24" cy="18" r="11" fill="${f}" stroke="${g}" stroke-width="2.5"/><circle cx="20" cy="17" r="2" fill="${g}"/><circle cx="28" cy="21" r="2" fill="${g}"/>`,
+   moon:`<path d="M30 7a17 17 0 1 0 0 34 14 14 0 1 1 0-34z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><polygon points="36,12 37.5,16 42,16.3 38.6,19 39.7,23 36,20.8 32.3,23 33.4,19 30,16.3 34.5,16" fill="${g}"/>`
+  };
+  return `<svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true">${P[k]}</svg>`;
+}
+function checkBadges(){
+  const st=stats(),defs=badgeDefs(st);let any=false;
+  defs.forEach(b=>{if(b.ok&&!S.badges[b.id]){S.badges[b.id]=Date.now();any=true;toast('وسام جديد: '+b.n,'gold')}});
+  if(any){save();setTimeout(()=>confetti(120),250)}
+}
+
+/* ================= رسم البستان ================= */
+function mix(a,b,t){
+  const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
+  const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');
+}
+function plant(i,c){
+  const x=70+i*82, sc=0.88+((i*5)%3)*0.09;
+  let st=0;
+  if(c>=34+i*3)st=4;else if(c>=30+i*3)st=3;else if(c>=6+i*3)st=2;else if(c>=1+i*2)st=1;
+  let s=`<g transform="translate(${x} 268) scale(${sc})">`;
+  s+=`<ellipse cx="0" cy="2" rx="19" ry="6" fill="#6b4c2f"/>`;
+  if(st===0)s+=`<ellipse cx="0" cy="-2" rx="3.2" ry="2.2" fill="#c9a24a"/>`;
+  if(st===1)s+=`<path d="M0 0V-24" stroke="#4f9a73" stroke-width="3" stroke-linecap="round"/><path d="M0-18q-15-1-17-14 13 0 17 14z" fill="#7cc29a"/><path d="M0-22q15-1 17-14-13 0-17 14z" fill="#5aa17f"/>`;
+  if(st===2)s+=`<path d="M0 0V-16" stroke="#6b4c2f" stroke-width="4"/><circle cx="-14" cy="-22" r="14" fill="#5aa17f"/><circle cx="14" cy="-22" r="14" fill="#4f9a73"/><circle cx="0" cy="-34" r="16" fill="#6cb48e"/><circle cx="0" cy="-20" r="14" fill="#5aa17f"/>`;
+  if(st>=3){
+    s+=`<rect x="-6" y="-66" width="12" height="68" rx="4" fill="#8a6a44"/><circle cx="-25" cy="-70" r="23" fill="#3f8a63"/><circle cx="25" cy="-70" r="23" fill="#378058"/><circle cx="0" cy="-92" r="30" fill="#4a9a72"/><circle cx="0" cy="-66" r="25" fill="#3f8a63"/><circle cx="-10" cy="-100" r="10" fill="#5fae85" opacity=".6"/>`;
+    if(st===4)[[-16,-88],[14,-100],[26,-70],[-30,-66],[2,-72],[-6,-112]].forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#e0a93b" stroke="#b9852a" stroke-width="1"/><circle cx="${p[0]-1.5}" cy="${p[1]-1.5}" r="1.5" fill="#fff3c9"/>`});
+  }
+  return s+'</g>';
+}
+function lantern(x,y,lit){
+  const body=lit?'#e8b63f':'#9aa5ab',glow=lit?`<circle cx="0" cy="26" r="28" fill="url(#glow)"/>`:'';
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${glow}<line x1="0" y1="0" x2="0" y2="9" stroke="#8a6a44" stroke-width="1.5"/><path d="M-8 9h16l-3-5h-10z" fill="#9a7a2c"/><path d="M-9 9h18l5 17-5 17h-18l-5-17z" fill="${body}" stroke="#9a7a2c" stroke-width="1.5" stroke-linejoin="round" opacity="${lit?1:.7}"/>${lit?'<ellipse cx="0" cy="26" rx="4" ry="8" fill="#fff6d2"/>':'<path d="M0 12v28" stroke="#7d8a91" stroke-width="1.2"/>'}<path d="M-7 43h14l-3 5h-8z" fill="#9a7a2c"/></g>`;
+}
+function starPath(cx,cy,r){let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*0.42:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return p.join(' ')}
+const STARS=[[210,34,5],[260,70,4],[330,28,6],[400,52,4],[455,24,5],[520,64,4],[590,30,6],[650,56,4],[715,26,5],[760,50,4],[300,100,3.5],[560,98,3.5],[690,100,4],[380,110,3.5],[235,108,3.5],[490,104,3.5]];
+function gardenSVG(c){
+  const p=Math.min(1,c/58),n=Math.max(0,Math.min(1,(c-29)/29));
+  const top=mix('#bfe3f0','#173f5f',n),bot=mix('#eaf6f1','#5b95ab',n);
+  let s=`<svg viewBox="0 0 800 330" role="img" aria-label="رسم البستان: تنمو النباتات وتُضاء الفوانيس كلما أنجزت مهامك">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd966" stop-opacity=".75"/><stop offset="1" stop-color="#ffd966" stop-opacity="0"/></radialGradient>
+<mask id="cm"><rect width="800" height="330" fill="#fff"/><circle cx="82" cy="66" r="21" fill="#000"/></mask>
+<clipPath id="cp"><rect x="${(40+60*(1-p)).toFixed(1)}" y="0" width="${(60*p).toFixed(1)}" height="330"/></clipPath></defs>
+<rect width="800" height="330" fill="url(#sky)"/>`;
+  // غيوم هادئة في رجب
+  s+=`<g fill="#fff" opacity="${(0.75*(1-n)).toFixed(2)}"><ellipse cx="330" cy="62" rx="48" ry="13"/><ellipse cx="360" cy="52" rx="30" ry="12"/><ellipse cx="610" cy="48" rx="52" ry="12"/><ellipse cx="635" cy="40" rx="28" ry="11"/></g>`;
+  // نجوم
+  STARS.forEach((q,i)=>{const o=Math.max(0,Math.min(1,(n*STARS.length-i)));if(o>0)s+=`<polygon points="${starPath(q[0],q[1],q[2])}" fill="#ffe9a0" opacity="${o.toFixed(2)}"/>`});
+  // الهلال: مخطط باهت + تعبئة ذهبية تتقدّم بالإنجاز
+  s+=`<g mask="url(#cm)"><circle cx="70" cy="66" r="28" fill="#fff" opacity=".28"/><circle cx="70" cy="66" r="28" fill="none" stroke="#e8c35f" stroke-width="1.5" opacity=".7"/><g clip-path="url(#cp)"><circle cx="70" cy="66" r="28" fill="#e8c35f"/></g></g>`;
+  if(p>=1)s+=`<circle cx="70" cy="66" r="44" fill="url(#glow)"/>`;
+  // تلال وأرض
+  s+=`<path d="M0 236Q140 212 280 232T560 226T800 230V330H0Z" fill="#8cc4a2"/><path d="M0 252Q200 236 400 250T800 244V330H0Z" fill="#6aa883"/><rect y="272" width="800" height="58" fill="#7a5a3a"/><g stroke="#654a2e" stroke-width="2" opacity=".6"><path d="M0 288H800M0 304H800M0 320H800"/></g>`;
+  // الفوانيس
+  s+=`<path d="M170 62Q475 142 780 62" fill="none" stroke="#8a6a44" stroke-width="2" opacity="${n>0||c>=1?1:1}"/>`;
+  for(let k=0;k<8;k++){const t=(k+1)/9,x=170+610*t,y=62+160*t*(1-t)*0.0+ (2*t*(1-t)*80);
+    s+=lantern(x,y,c>=30+Math.floor(k*3.5));}
+  for(let i=0;i<9;i++)s+=plant(i,c);
+  return s+'</svg>';
+}
+
+/* ================= العرض ================= */
+function render(){
+  const T=tracks(),st=stats(),d=curDay(),w=weekOf(d);
+  $('#whoName').textContent=S.name||'الطالب';
+  $('#whoTrack').textContent=T.name;
+  $('#sPts').textContent=st.pts;$('#sStreak').textContent=st.streak;$('#sBest').textContent=st.best;
+  $('#sDays').textContent=st.c;$('#sBadges').textContent=Object.keys(S.badges).length;
+  $('#garden').innerHTML=gardenSVG(st.c);
+  const pct=Math.round(Math.min(1,st.c/58)*100);
+  $('#barI').style.width=pct+'%';$('#bar').setAttribute('aria-valuenow',pct);
+  $('#gardenCap').textContent=(st.c<30?'مرحلة رجب: الزرع':'مرحلة شعبان: السقي والنور')+' · اكتمال البستان '+pct+'%';
+
+  // اليوم
+  const a=S.done[d]||[0,0,0,0],phase=d<=29?'مرحلة رجب · الزرع':'مرحلة شعبان · السقي والنور';
+  let h=`<div class="dayhead"><button class="btn ghost sm" data-a="prev" ${d<=1?'disabled':''} aria-label="اليوم السابق">اليوم السابق ›</button>
+<div class="t"><b>يوم ${d} · ${label(d)}</b><span>${phase}</span></div>
+<button class="btn ghost sm" data-a="next" ${d>=N?'disabled':''} aria-label="اليوم التالي">‹ اليوم التالي</button></div>`;
+  if(d===N)h+=`<div class="note">اليوم 30 شعبان اختياري، ويتوقف على رؤية الهلال.</div>`;
+  h+=`<h2>مهام اليوم <span class="tag">${dayCount(d)} / 4</span></h2>`;
+  T.tasks.forEach((t,i)=>{h+=`<label class="task ${a[i]?'on':''}"><input type="checkbox" data-t="${i}" ${a[i]?'checked':''}><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>${t.t}</b><span>${t.d}</span></div></label>`});
+  h+=dayDone(d)?`<div class="note" style="background:var(--green-l);color:var(--green-d)">أتممت مهام هذا اليوم. بارك الله فيك.</div>`:'';
+  $('#dayCard').innerHTML=h;
+
+  // السؤال
+  const q=qView(d),ans=S.quiz[d];
+  let qh=`<h2>سؤال اليوم <span class="cat">${q.cat}</span></h2><div class="q">${q.q}</div>`;
+  q.opts.forEach((o,i)=>{let cl='';if(ans!==undefined){if(i===q.ok)cl='ok';else if(i===ans)cl='bad'}qh+=`<button class="opt ${cl}" data-q="${i}" ${ans!==undefined?'disabled':''}>${o}</button>`});
+  if(ans!==undefined){const good=ans===q.ok;qh+=`<div class="fb"><b>${good?'إجابة صحيحة (+15 نقطة)':'الإجابة الصحيحة: '+q.opts[q.ok]}</b>${q.fb.map(x=>`<p>${x}</p>`).join('')}</div>`}
+  $('#quizCard').innerHTML=qh;
+
+  // الأسبوع
+  const wd=WEEKS[w-1];
+  let wh=`<h2>تحدّي الأسبوع <span class="tag">المحطة ${w} من 8</span></h2><div class="steps">`;
+  for(let i=1;i<=8;i++)wh+=`<i class="${weekDays(i).every(dayDone)?'done':i===w?'cur':''}"></i>`;
+  wh+=`</div><div class="big">${wd[0]}</div><p>${wd[1]}</p><p style="color:var(--muted);font-size:.9rem">فكرة عملية: ${wd[2]}</p>
+<label class="pledge"><input type="checkbox" data-w="${w}" ${S.wk[w]?'checked':''}><span>أنجزت تحدّي هذا الأسبوع (+30 نقطة)</span></label>`;
+  $('#weekCard').innerHTML=wh;
+
+  // الشبكة
+  let gh=`<h2>خريطة الأيام</h2><div class="grid-h">رجب (من 2 إلى 30)</div><div class="grid">`;
+  for(let i=1;i<=N;i++){
+    if(i===30)gh+=`</div><div class="grid-h">شعبان (من 1 إلى 30)</div><div class="grid">`;
+    const cl=dayDone(i)?'full':dayCount(i)?'part':'';
+    gh+=`<button class="day ${cl} ${i===d?'sel':''}" data-d="${i}" aria-label="يوم ${label(i)}">${i}<small>${label(i).split(' ')[0]}</small></button>`;
+  }
+  gh+=`</div><div class="legend">أخضر: مكتمل · ذهبي: جزئي · اليوم 59 (30 شعبان) اختياري</div>`;
+  $('#gridCard').innerHTML=gh;
+
+  // الأوسمة
+  $('#badges').innerHTML=badgeDefs(st).map(b=>{const on=!!S.badges[b.id];return `<div class="badge ${on?'':'off'}">${icon(b.ic,on)}<b>${b.n}</b><span>${b.d}</span></div>`}).join('');
+}
+
+/* ================= مؤثرات ================= */
+function toast(msg,cls){
+  const t=document.createElement('div');t.className='toast '+(cls||'');t.textContent=msg;$('#toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),450)},3200);
+}
+const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[],raf=0;
+function fit(){cv.width=innerWidth;cv.height=innerHeight}fit();addEventListener('resize',fit);
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['#c9a24a','#e8c35f','#5aa17f','#2b7396','#bfe3f0','#f3e7c4'];
+  for(let i=0;i<(n||150);i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*0.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4,l:1});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.l-=.0085;cx.save();cx.globalAlpha=Math.max(0,p.l);cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()});
+  parts=parts.filter(p=>p.l>0&&p.y<innerHeight+30);
+  raf=parts.length?requestAnimationFrame(tick):0;
+  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* ================= النوافذ ================= */
+function openModal(html,wide){const m=$('#modal');m.innerHTML=`<div class="mbox ${wide?'wide':''}" role="dialog" aria-modal="true">${html}</div>`;m.classList.add('show')}
+function closeModal(){const m=$('#modal');m.classList.remove('show');m.innerHTML='';document.body.classList.remove('print-cert')}
+function openProfile(first){
+  openModal(`<h2>${first?'مرحباً بك في بُستان الهلال':'تعديل الاسم والمسار'}</h2>
+<p style="margin:0;color:var(--muted)">رحلة من 59 يوماً تزرع فيها العادات الطيبة في رجب، وتسقيها في شعبان، لتستقبل رمضان وقد أثمر بستانك.</p>
+<label class="f" for="pn">اسمك (اختياري)</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}" placeholder="مثال: أحمد">
+<label class="f">اختر مسارك (يمكنك تغييره لاحقاً)</label>
+<div class="tracks">
+<label class="tr"><input type="radio" name="tk" value="p" ${S.track==='p'?'checked':''}><b>المرحلة الابتدائية</b><small>صلاة في وقتها، نصف صفحة قرآن، أذكار مختصرة، برّ وحفظ اللسان.</small></label>
+<label class="tr"><input type="radio" name="tk" value="m" ${S.track==='m'?'checked':''}><b>المرحلة الإعدادية</b><small>جماعة وسنن، صفحتان بتدبّر، أذكار كاملة، ضبط النفس وخدمة البيت.</small></label></div>
+<div class="actions"><button class="btn" data-a="saveProfile">${first?'ابدأ الرحلة':'حفظ'}</button>${first?'':'<button class="btn ghost" data-a="close">إلغاء</button>'}</div>`);
+  $('#modal').dataset.first=first?'1':'';
+  setTimeout(()=>{const i=$('#pn');if(i)i.focus()},50);
+}
+function summaryText(){
+  const T=tracks(),st=stats(),defs=badgeDefs(st).filter(b=>S.badges[b.id]).map(b=>b.n);
+  const names=T.tasks.map((t,i)=>`${t.t}: ${st.per[i]} يوماً`);
+  return `بُستان الهلال: ملخص الإنجاز
+الاسم: ${S.name||'الطالب'}
+المسار: ${T.name}
+الأيام المكتملة: ${st.c} من 59
+النقاط: ${st.pts}
+الأيام المتتالية الحالية: ${st.streak} (أطولها ${st.best})
+إجابات صحيحة في سؤال اليوم: ${st.qc}
+تحدّيات أسبوعية منجزة: ${st.wkp} من 8
+${names.join('\n')}
+الأوسمة (${defs.length}): ${defs.join('، ')||'لا يوجد بعد'}`;
+}
+function openExport(){
+  openModal(`<h2>ملخص الإنجاز</h2><p style="margin:0 0 8px;color:var(--muted)">انسخ الملخص أو أرسله للمشرف أو لولي الأمر.</p>
+<textarea class="sum" id="sumTxt" readonly>${esc(summaryText())}</textarea>
+<div class="actions"><button class="btn" data-a="copy">نسخ</button><button class="btn" style="background:#25855a" data-a="wa">إرسال عبر واتساب</button><button class="btn" style="background:#2a8fc1" data-a="tg">إرسال عبر تليجرام</button><button class="btn ghost" data-a="close">إغلاق</button></div>`);
+}
+function copyText(t){
+  const done=()=>toast('تم النسخ');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  function fb(){const e=$('#sumTxt');if(e){e.select();try{document.execCommand('copy');done()}catch(x){toast('انسخ النص يدوياً')}}}
+}
+function certSVG(){
+  const st=stats(),T=tracks(),name=esc(S.name||'الطالب المثابر'),date=new Date().toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'});
+  const octo=(x,y,r,c)=>`<g transform="translate(${x} ${y})"><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" fill="none" stroke="${c}" stroke-width="2"/><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" fill="none" stroke="${c}" stroke-width="2" transform="rotate(45)"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" direction="rtl" font-family="Cairo,Tajawal,Tahoma,sans-serif">
+<rect width="1000" height="700" fill="#fbf8ef"/>
+<rect x="24" y="24" width="952" height="652" fill="none" stroke="#c9a24a" stroke-width="6"/>
+<rect x="40" y="40" width="920" height="620" fill="none" stroke="#2b7396" stroke-width="2"/>
+${octo(78,78,22,'#c9a24a')}${octo(922,78,22,'#c9a24a')}${octo(78,622,22,'#c9a24a')}${octo(922,622,22,'#c9a24a')}
+<circle cx="500" cy="118" r="38" fill="#1b4f6b"/><path d="M510 90a28 28 0 1 0 0 56 22 22 0 1 1 0-56z" fill="#e8c35f"/><polygon points="${starPath(528,104,9)}" fill="#e8c35f"/>
+<text x="500" y="200" text-anchor="middle" font-size="46" font-weight="800" fill="#1b4f6b">شهادة إنجاز</text>
+<text x="500" y="238" text-anchor="middle" font-size="22" fill="#9a7a2c" font-weight="700">برنامج «بُستان الهلال» للاستعداد لرمضان</text>
+<text x="500" y="298" text-anchor="middle" font-size="22" fill="#5d7280">تُمنح هذه الشهادة إلى</text>
+<text x="500" y="364" text-anchor="middle" font-size="54" font-weight="800" fill="#2f6b4f">${name}</text>
+<line x1="280" y1="384" x2="720" y2="384" stroke="#c9a24a" stroke-width="2"/>
+<text x="500" y="432" text-anchor="middle" font-size="24" fill="#1f3340">تقديراً لمثابرته في برنامج ${esc(T.name)}</text>
+<text x="500" y="470" text-anchor="middle" font-size="24" fill="#1f3340">فقد أتمّ ${st.c} يوماً من 59، وجمع ${st.pts} نقطة، وأطول تتابع له ${st.best} يوماً</text>
+<text x="500" y="508" text-anchor="middle" font-size="24" fill="#1f3340">ونال ${Object.keys(S.badges).length} من 10 أوسمة</text>
+<text x="500" y="552" text-anchor="middle" font-size="20" fill="#5d7280">«وفي ذلك فليتنافس المتنافسون»</text>
+<text x="170" y="620" text-anchor="middle" font-size="18" fill="#5d7280">${date}</text>
+<line x1="740" y1="606" x2="900" y2="606" stroke="#9aa7ad" stroke-width="1.5"/>
+<text x="820" y="632" text-anchor="middle" font-size="16" fill="#5d7280">توقيع المشرف / ولي الأمر</text>
+</svg>`;
+}
+function openCert(){
+  openModal(`<div class="cert">${certSVG()}</div><div class="actions no-print"><button class="btn gold" data-a="png">حفظ كصورة</button><button class="btn" data-a="print">طباعة</button><button class="btn ghost" data-a="close">إغلاق</button></div>`,true);
+}
+function savePNG(){
+  const svg=certSVG(),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})),img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=2000;c.height=1400;const g=c.getContext('2d');g.drawImage(img,0,0,2000,1400);URL.revokeObjectURL(url);
+    c.toBlob(b=>{if(!b){toast('تعذّر إنشاء الصورة');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='shahadat-bustan-alhilal.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png')};
+  img.onerror=()=>toast('تعذّر إنشاء الصورة، جرّب الطباعة');
+  img.src=url;
+}
+
+/* ================= الأحداث ================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a],[data-d],[data-q]');
+  if(e.target.id==='modal'&&!$('#modal').dataset.first){closeModal();return}
+  if(!el)return;
+  if(el.dataset.d){S.sel=+el.dataset.d;save();render();$('#dayCard').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(el.dataset.q!==undefined){
+    const d=curDay();if(S.quiz[d]!==undefined)return;
+    S.quiz[d]=+el.dataset.q;const ok=S.quiz[d]===qView(d).ok;save();checkBadges();render();
+    if(ok){toast('إجابة صحيحة! +15 نقطة');confetti(50)}return;
+  }
+  switch(el.dataset.a){
+    case 'prev':S.sel=Math.max(1,curDay()-1);save();render();break;
+    case 'next':S.sel=Math.min(N,curDay()+1);save();render();break;
+    case 'profile':openProfile(false);break;
+    case 'saveProfile':{
+      const tk=document.querySelector('input[name=tk]:checked');
+      if(!tk){toast('اختر مسارك أولاً');return}
+      S.name=$('#pn').value.trim();S.track=tk.value;$('#modal').dataset.first='';save();closeModal();checkBadges();render();break}
+    case 'close':closeModal();break;
+    case 'cert':openCert();break;
+    case 'png':savePNG();break;
+    case 'print':document.body.classList.add('print-cert');window.print();setTimeout(()=>document.body.classList.remove('print-cert'),500);break;
+    case 'export':openExport();break;
+    case 'copy':copyText($('#sumTxt').value);break;
+    case 'wa':window.open('https://wa.me/?text='+encodeURIComponent($('#sumTxt').value),'_blank','noopener');break;
+    case 'tg':window.open('https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0])+'&text='+encodeURIComponent($('#sumTxt').value),'_blank','noopener');break;
+    case 'reset':if(confirm('سيتم مسح كل بياناتك من هذا المتصفح نهائياً. هل أنت متأكد؟')){S=def();save();render();openProfile(true)}break;
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.t!==undefined){
+    const d=curDay(),i=+t.dataset.t,arr=S.done[d]||(S.done[d]=[0,0,0,0]),was=dayDone(d);
+    arr[i]=t.checked?1:0;const now=dayDone(d);save();checkBadges();render();
+    if(!was&&now){confetti();toast('أحسنت! أتممت مهام يوم '+label(d)+' (+20 نقطة إضافية)')}
+  }else if(t.dataset.w){S.wk[t.dataset.w]=t.checked?1:0;save();render();if(t.checked){toast('بارك الله في عزمك! +30 نقطة');confetti(70)}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('show')&&!$('#modal').dataset.first)closeModal()});
+
+/* ================= البدء ================= */
+render();
+if(!S.track)openProfile(true);
+</script>
+</body>
+</html>
