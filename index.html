@@ -118,6 +118,16 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-
 .tr:has(input:focus-visible){outline:3px solid var(--sky-d)}
 .cert svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 textarea.sum{width:100%;min-height:200px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.9rem;direction:rtl}
+table.sup{width:100%;border-collapse:collapse;font-size:.9rem;min-width:760px}
+table.sup th{background:var(--sky);color:var(--sky-dd);padding:6px 8px;text-align:right;font-size:.82rem}
+table.sup td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.sup small{display:block;color:var(--muted);font-size:.74rem}
+table.sup td.stale{color:#a23b3b}
+.mb{width:90px;height:9px;background:var(--ivory2);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.mb i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold))}
+.strip{display:grid;grid-template-columns:repeat(30,5px);gap:1px;width:160px}
+.strip i{height:5px;background:#dcdfe0;display:block}.strip i.c1{background:var(--green)}.strip i.c2{background:var(--gold)}
+select.btn{font-family:inherit}
 footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
 @media print{
   body{background:#fff}
@@ -140,6 +150,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
       <span class="chip" id="whoName"></span>
       <span class="chip" id="whoTrack"></span>
       <button class="btn ghost sm" data-a="profile">تعديل الاسم والمسار</button>
+      <button class="btn gold sm" data-a="sup">لوحة الإشراف</button>
     </div>
   </header>
 
@@ -276,9 +287,10 @@ const Q=[
 ];
 
 /* ================= الحالة ================= */
-function def(){return {name:'',track:null,sel:null,done:{},quiz:{},wk:{},badges:{}}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')return Object.assign(def(),s)}catch(e){}return def()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function def(){return {id:rid(),name:'',track:null,sel:null,done:{},quiz:{},wk:{},badges:{}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){const o=Object.assign(def(),s);if(!s.id)o.id=rid();return o}}catch(e){}return def()}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -511,8 +523,69 @@ ${names.join('\n')}
 }
 function openExport(){
   openModal(`<h2>ملخص الإنجاز</h2><p style="margin:0 0 8px;color:var(--muted)">انسخ الملخص أو أرسله للمشرف أو لولي الأمر.</p>
-<textarea class="sum" id="sumTxt" readonly>${esc(summaryText())}</textarea>
+<textarea class="sum" id="sumTxt" readonly>${esc(summaryText()+'\n\nرابط المتابعة للمشرف (يفتح لوحة الإشراف ويضيف هذا الطالب تلقائياً):\n'+supLink())}</textarea>
 <div class="actions"><button class="btn" data-a="copy">نسخ</button><button class="btn" style="background:#25855a" data-a="wa">إرسال عبر واتساب</button><button class="btn" style="background:#2a8fc1" data-a="tg">إرسال عبر تليجرام</button><button class="btn ghost" data-a="close">إغلاق</button></div>`);
+}
+/* ================= لوحة الإشراف ================= */
+const SKEY='bustan-hilal-sup-v1';
+function makeCode(){
+  const st=stats(),days=[];
+  for(let d=1;d<=N;d++)days.push(dayDone(d)?'1':dayCount(d)?'2':'0');
+  const o={v:1,id:S.id,n:S.name||'',t:S.track||'p',c:st.c,p:st.pts,s:st.streak,b:st.best,per:st.per,q:st.qc,w:st.wkp,bd:Object.keys(S.badges).length,days:days.join(''),ts:Date.now()};
+  return 'BH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+}
+function supLink(){return location.href.split('#')[0]+'#r='+encodeURIComponent(makeCode())}
+function decodeCode(tok){
+  try{
+    const o=JSON.parse(decodeURIComponent(escape(atob(tok.replace(/^BH1:/,'')))));
+    if(!o||o.v!==1||typeof o.id!=='string')return null;
+    return {id:o.id.slice(0,24),n:String(o.n||'').slice(0,30),t:o.t==='m'?'m':'p',c:Math.min(59,+o.c||0),p:+o.p||0,s:+o.s||0,b:+o.b||0,
+      per:[0,1,2,3].map(i=>+(o.per&&o.per[i])||0),q:+o.q||0,w:+o.w||0,bd:+o.bd||0,days:String(o.days||'').replace(/[^012]/g,'').padEnd(59,'0').slice(0,59),ts:+o.ts||Date.now()};
+  }catch(e){return null}
+}
+function supLoad(){try{const a=JSON.parse(localStorage.getItem(SKEY));return Array.isArray(a)?a:[]}catch(e){return[]}}
+function supSave(a){try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}}
+function supImport(text){
+  let txt=text;try{txt=decodeURIComponent(text.replace(/\+/g,'%2B'))}catch(e){}
+  const toks=txt.match(/BH1:[A-Za-z0-9+\/=]+/g)||[];
+  let add=0,upd=0,bad=0;const list=supLoad();
+  toks.forEach(t=>{const r=decodeCode(t);if(!r){bad++;return}const i=list.findIndex(x=>x.id===r.id);if(i>=0){if(r.ts>=list[i].ts){list[i]=r;upd++}}else{list.push(r);add++}});
+  supSave(list);
+  return {add,upd,bad,found:toks.length};
+}
+function supBodyHTML(){
+  const list=supLoad(),sort=($('#supSort')||{}).value||'name';
+  const key={name:(a,b)=>a.n.localeCompare(b.n,'ar'),days:(a,b)=>b.c-a.c,pts:(a,b)=>b.p-a.p,low:(a,b)=>a.c-b.c,recent:(a,b)=>b.ts-a.ts}[sort];
+  list.sort(key);
+  if(!list.length)return '<p style="color:var(--muted)">لا توجد بيانات بعد. ألصق رموز الطلاب أو افتح روابط المتابعة التي يرسلونها.</p>';
+  const now=Date.now(),avg=Math.round(list.reduce((s,x)=>s+x.c,0)/list.length*10)/10,pts=list.reduce((s,x)=>s+x.p,0),stale=list.filter(x=>now-x.ts>3*864e5).length;
+  let h=`<div class="stats" style="margin:10px 0"><div class="stat"><b>${list.length}</b><span>عدد الطلاب</span></div><div class="stat"><b>${avg}</b><span>متوسط الأيام المكتملة</span></div><div class="stat"><b>${pts}</b><span>مجموع النقاط</span></div><div class="stat"><b>${stale}</b><span>لم يحدّثوا منذ 3 أيام</span></div></div>
+<div style="overflow:auto"><table class="sup"><thead><tr><th>الطالب</th><th>التقدم</th><th>خريطة الأيام</th><th>تتابع</th><th>نقاط</th><th>صلاة</th><th>قرآن</th><th>ذكر</th><th>أخلاق</th><th>أوسمة</th><th>آخر تحديث</th><th></th></tr></thead><tbody>`;
+  list.forEach(x=>{
+    const old=now-x.ts>3*864e5,strip=x.days.split('').map(c=>`<i class="c${c}"></i>`).join('');
+    h+=`<tr><td><b>${esc(x.n||'الطالب')}</b><small>${x.t==='m'?'إعدادي':'ابتدائي'}</small></td>
+<td><div class="mb"><i style="width:${Math.round(x.c/58*100>100?100:x.c/58*100)}%"></i></div><small>${x.c} / 59</small></td>
+<td><div class="strip">${strip}</div></td><td>${x.s} <small>(${x.b})</small></td><td>${x.p}</td><td>${x.per[0]}</td><td>${x.per[1]}</td><td>${x.per[2]}</td><td>${x.per[3]}</td><td>${x.bd}</td>
+<td class="${old?'stale':''}">${new Date(x.ts).toLocaleDateString('ar',{month:'short',day:'numeric'})}${old?'<small>متوقف؟</small>':''}</td>
+<td><button class="btn ghost sm" data-a="supDel" data-id="${esc(x.id)}" aria-label="حذف">حذف</button></td></tr>`;
+  });
+  return h+'</tbody></table></div><div class="legend">خريطة الأيام: أخضر مكتمل · ذهبي جزئي · رمادي لم يبدأ. الأرقام تحت صلاة/قرآن/ذكر/أخلاق هي عدد الأيام المنجزة لكل مهمة، وبين القوسين أطول تتابع.</div>';
+}
+function openSup(){
+  openModal(`<h2>لوحة الإشراف</h2>
+<p style="margin:0 0 8px;color:var(--muted)">يرسل كل طالب «ملخص الإنجاز» ومعه رابط المتابعة. افتح الرابط على جهازك أو ألصق الرموز هنا (يمكن لصق عدة رموز دفعة واحدة)، وتُحفظ القائمة في متصفحك وتتحدّث عند وصول رمز أحدث للطالب نفسه.</p>
+<textarea class="sum" id="supIn" style="min-height:70px" placeholder="ألصق هنا نص الملخص أو الرابط أو الرموز التي تبدأ بـ BH1:"></textarea>
+<div class="actions" style="margin-top:8px"><button class="btn" data-a="supAdd">إضافة / تحديث</button>
+<select id="supSort" class="btn ghost" aria-label="الترتيب"><option value="name">ترتيب بالاسم</option><option value="days">الأكثر إنجازاً</option><option value="low">الأقل إنجازاً</option><option value="pts">الأعلى نقاطاً</option><option value="recent">الأحدث تحديثاً</option></select>
+<button class="btn ghost" data-a="supCsv">تصدير CSV</button><button class="btn danger sm" data-a="supClear">مسح القائمة</button><button class="btn ghost" data-a="close" style="margin-right:auto">إغلاق</button></div>
+<div id="supBody">${supBodyHTML()}</div>`,true);
+  $('#modal').dataset.first='';
+}
+function supCsv(){
+  const rows=[['الاسم','المسار','الأيام المكتملة','النقاط','التتابع الحالي','أطول تتابع','صلاة','قرآن','ذكر','أخلاق','إجابات صحيحة','تحديات أسبوعية','أوسمة','آخر تحديث']];
+  supLoad().forEach(x=>rows.push([x.n||'الطالب',x.t==='m'?'إعدادي':'ابتدائي',x.c,x.p,x.s,x.b,...x.per,x.q,x.w,x.bd,new Date(x.ts).toISOString().slice(0,10)]));
+  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='mutabaa-bustan-alhilal.csv';document.body.appendChild(a);a.click();a.remove();
 }
 function copyText(t){
   const done=()=>toast('تم النسخ');
@@ -577,6 +650,12 @@ document.addEventListener('click',e=>{
     case 'png':savePNG();break;
     case 'print':document.body.classList.add('print-cert');window.print();setTimeout(()=>document.body.classList.remove('print-cert'),500);break;
     case 'export':openExport();break;
+    case 'sup':openSup();break;
+    case 'supAdd':{const r=supImport($('#supIn').value);$('#supIn').value='';$('#supBody').innerHTML=supBodyHTML();
+      toast(r.found?`أُضيف ${r.add} · حُدّث ${r.upd}${r.bad?' · غير صالح '+r.bad:''}`:'لم أجد رمزاً صالحاً في النص');break}
+    case 'supDel':if(confirm('حذف هذا الطالب من لوحتك؟')){supSave(supLoad().filter(x=>x.id!==el.dataset.id));$('#supBody').innerHTML=supBodyHTML()}break;
+    case 'supClear':if(confirm('مسح قائمة الطلاب كلها من لوحتك؟')){supSave([]);$('#supBody').innerHTML=supBodyHTML()}break;
+    case 'supCsv':supCsv();break;
     case 'copy':copyText($('#sumTxt').value);break;
     case 'wa':window.open('https://wa.me/?text='+encodeURIComponent($('#sumTxt').value),'_blank','noopener');break;
     case 'tg':window.open('https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0])+'&text='+encodeURIComponent($('#sumTxt').value),'_blank','noopener');break;
@@ -585,7 +664,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.t!==undefined){
+  if(t.id==='supSort'){$('#supBody').innerHTML=supBodyHTML()}
+  else if(t.dataset.t!==undefined){
     const d=curDay(),i=+t.dataset.t,arr=S.done[d]||(S.done[d]=[0,0,0,0]),was=dayDone(d);
     arr[i]=t.checked?1:0;const now=dayDone(d);save();checkBadges();render();
     if(!was&&now){confetti();toast('أحسنت! أتممت مهام يوم '+label(d)+' (+20 نقطة إضافية)')}
@@ -595,7 +675,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classLi
 
 /* ================= البدء ================= */
 render();
-if(!S.track)openProfile(true);
+if(location.hash.startsWith('#r=')){
+  const r=supImport(decodeURIComponent(location.hash.slice(3)));
+  history.replaceState(null,'',location.pathname+location.search);
+  openSup();toast(r.found?`أُضيف ${r.add} · حُدّث ${r.upd}`:'الرابط غير صالح');
+}else if(!S.track)openProfile(true);
 </script>
 </body>
 </html>
